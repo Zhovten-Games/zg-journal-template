@@ -1,0 +1,38 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ZGBrandLayer}[2026/04/06 Zhovten Games Game Studio branding layer]
+
+% Brand palette and metadata aliases (primary blue color).
+\RequirePackage{graphicx}
+\RequirePackage[usenames, svgnames]{xcolor}
+\definecolor{ZGprimary}{HTML}{005B96}
+\definecolor{ZGabstractbg}{gray}{0.93}
+
+\newcommand{\zgjournalname}{Zhovten Games Journal}
+\newcommand{\zgjournalissn}{2752-3462}
+\newcommand{\zgjournaleissn}{2752-3470}
+\newcommand{\zgjournalurl}{https://www.zhovtengames.com}
+\newcommand{\zglogofile}{logoupdorigsm.pdf.png}
+\newcommand{\zgbrandassetsdir}{}
+
+\newcommand{\setzgjournalname}[1]{\renewcommand{\zgjournalname}{#1}}
+\newcommand{\setzgjournalissn}[1]{\renewcommand{\zgjournalissn}{#1}}
+\newcommand{\setzgjournaleissn}[1]{\renewcommand{\zgjournaleissn}{#1}}
+\newcommand{\setzgjournalurl}[1]{\renewcommand{\zgjournalurl}{#1}}
+\newcommand{\setzglogo}[1]{\renewcommand{\zglogofile}{#1}}
+\newcommand{\setzgbrandassetsdir}[1]{\renewcommand{\zgbrandassetsdir}{#1}\graphicspath{{#1/}{template/Figures/}{./}}}
+\newcommand{\setzgprimarycolorhtml}[1]{\definecolor{ZGprimary}{HTML}{#1}}
+\newcommand{\setzgabstractbggray}[1]{\definecolor{ZGabstractbg}{gray}{#1}}
+
+% Game Studio metadata wrappers.
+\newcommand{\zgtitle}[1]{\articletitle{#1}}
+\newcommand{\zgheadertitle}[1]{\headertitle{#1}}
+\newcommand{\zgvolume}[1]{\articlevolume{#1}}
+\newcommand{\zgvolumeandissue}[1]{\articlevolumeandissue{#1}}
+\newcommand{\zgauthors}[1]{\articleauthors{#1}}
+\newcommand{\zgauthorsheaders}[1]{\articleauthorsheaders{#1}}
+\newcommand{\zgyear}[1]{\articleyear{#1}}
+\newcommand{\zgdoi}[1]{\DOI{#1}}
+\newcommand{\zgkeywords}[1]{\keywords{#1}}
+\newcommand{\zgabstract}[1]{\articleabstract{#1}}
+\newcommand{\zgccbox}[1]{\ccbox{#1}}
+\newcommand{\zgorcidlogo}[1]{\orcidlogo{#1}}

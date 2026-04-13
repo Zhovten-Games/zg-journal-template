@@ -1,0 +1,306 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Zhovten Games Game Studio Article
+% LaTeX Template
+% Version 1.1 (April 18, 2022)
+%
+% This template was created by:
+% Vel (enquiries@latextypesetting.com)
+% LaTeXTypesetting.com
+%
+% Modified by Yegor Grebnev (yegor@phoenixterrace.com) 
+%
+%
+%!TEX program = xelatex
+% Note: this template must be compiled with XeLaTeX rather than PDFLaTeX
+% due to the custom fonts used. The line above should ensure this happens
+% automatically, but if it doesn't, your LaTeX editor should have a simple toggle
+% to switch to using XeLaTeX.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%----------------------------------------------------------------------------------------
+%	CLASS, PACKAGES AND OTHER DOCUMENT CONFIGURATIONS
+%----------------------------------------------------------------------------------------
+
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode$for(hyperrefoptions)$,$hyperrefoptions$$endfor$}{hyperref}
+% \PassOptionsToPackage{hyphens}{xurl}
+% $if(colorlinks)$
+% \PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+% $endif$
+
+\documentclass{ZGJournalArticle_2026}
+
+
+\defaultfontfeatures{Scale=MatchLowercase}
+
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+
+% A wrapper around soul necessary to make underlining show work for Greek
+\usepackage{xesoul}
+
+\usepackage{xcolor}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
+\makeatother
+% Scale images if necessary, so that they will not overflow the page
+% margins by default, and it is still possible to overwrite the defaults
+% using explicit options in \includegraphics[width, height, ...]{}
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+% Set default figure placement to htbp
+\makeatletter
+\def\fps@figure{htbp}
+\makeatother
+
+\renewcommand{\floatpagefraction}{.8}%
+
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+$if(csl-refs)$
+% definitions for citeproc citations
+\NewDocumentCommand\citeproctext{}{}
+\NewDocumentCommand\citeproc{mm}{%
+  \begingroup\def\citeproctext{#2}\cite{#1}\endgroup}
+\makeatletter
+ % allow citations to break across lines
+ \let\@cite@ofmt\@firstofone
+ % avoid brackets around text for \cite:
+ \def\@biblabel#1{}
+ \def\@cite#1#2{{#1\if@tempswa , #2\fi}}
+\makeatother
+\newlength{\cslhangindent}
+\setlength{\cslhangindent}{1.5em}
+\newlength{\csllabelwidth}
+\setlength{\csllabelwidth}{3em}
+\newenvironment{CSLReferences}[2] % #1 hanging-indent, #2 entry-spacing
+ {\begin{list}{}{%
+% This helps to avoid over-stretched lines for DOI links in bibliography:
+  \sloppy
+  \setlength{\itemindent}{0pt}
+  \setlength{\leftmargin}{0pt}
+  \setlength{\parsep}{0pt}
+  % turn on hanging indent if param 1 is 1
+  \ifodd #1
+   \setlength{\leftmargin}{\cslhangindent}
+   \setlength{\itemindent}{-1\cslhangindent}
+  \fi
+  % set entry spacing
+  \setlength{\itemsep}{#2\baselineskip}}}
+ {\end{list}}
+\usepackage{calc}
+\newcommand{\CSLBlock}[1]{\linebreak \hfill\break\parbox[t]{\linewidth}{\strut\ignorespaces#1\strut}}
+\newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
+$endif$
+
+
+\usepackage[obeyspaces,spaces,hyphens]{xurl}
+\def\UrlBreaks{\do\/\do-\do\.\do\_}
+\urlstyle{same} % disable monospaced font for URLs
+
+$for(header-includes)$
+$header-includes$
+$endfor$
+
+%----------------------------------------------------------------------------------------
+%	ARTICLE INFORMATION
+%----------------------------------------------------------------------------------------
+
+% Set the page number
+$if(startingpage)$
+\setcounter{page}{$startingpage$}
+$endif$
+
+\usepackage{polyglossia}
+\setdefaultlanguage{en-GB}
+
+$if(zg_unicode_font_groups)$
+% Optional article-level Unicode font coverage rules from YAML metadata.
+% Contract: each list item must start with \newfontfamily.
+% Expected list item example:
+% - \newfontfamily\greekrarefont[Script=Greek,Scale=MatchLowercase]{Gentium}
+$for(zg_unicode_font_groups)$
+$zg_unicode_font_groups$
+$endfor$
+$endif$
+
+$if(zg_unicode_fallback_template)$
+% Optional article-level fallback template include from template/fallback/.
+\input{fallback/$zg_unicode_fallback_template$}
+$endif$
+
+$if(zg_brand_assets_dir)$
+\setzgbrandassetsdir{$zg_brand_assets_dir$}
+$endif$
+
+$if(zg_brand_logo)$
+\setzglogo{$zg_brand_logo$}
+$endif$
+
+$if(zg_brand_journal_name)$
+\setzgjournalname{$zg_brand_journal_name$}
+$endif$
+
+$if(zg_brand_issn)$
+\setzgjournalissn{$zg_brand_issn$}
+$endif$
+
+$if(zg_brand_eissn)$
+\setzgjournaleissn{$zg_brand_eissn$}
+$endif$
+
+$if(zg_brand_url)$
+\setzgjournalurl{$zg_brand_url$}
+$endif$
+
+$if(zg_brand_primary_color)$
+\setzgprimarycolorhtml{$zg_brand_primary_color$}
+$endif$
+
+$if(zg_brand_abstract_bg_gray)$
+\setzgabstractbggray{$zg_brand_abstract_bg_gray$}
+$endif$
+
+\hypersetup{
+	$if(title-meta)$
+	pdftitle={$title-meta$},
+  $endif$
+  $if(author-meta)$
+	pdfauthor={$author-meta$},
+  $endif$
+  $if(lang)$
+	pdflang={$lang$},
+  $endif$
+  $if(subject)$
+	pdfsubject={$subject$},
+  $endif$
+  $if(keywords)$
+	pdfkeywords={$for(keywords)$$keywords$$sep$, $endfor$},
+  $endif$
+	colorlinks=true, % Whether to color the text of links
+	urlcolor=ZGprimary, % Color for \url and \href links
+	linkcolor=ZGprimary, % Color for \nameref links
+	citecolor=ZGprimary, % Color of reference citations
+  pdfcreator={LaTeX via pandoc}}
+
+$if(title)$
+\zgtitle{$if(zg_title)$$zg_title$$else$$title$$endif$} % Article title, to appear on the title page and in page headers
+$endif$
+
+$if(shortertitle)$
+\zgheadertitle{$if(zg_short_title)$$zg_short_title$$else$$shortertitle$$endif$} % Set the title in page headers to the shorter version of the title
+$else$
+\zgheadertitle{$if(zg_title)$$zg_title$$else$$title$$endif$} % If the shorter title is not available, use the default one
+$endif$
+
+\zgccbox{
+% The following is a dirty hack to increase the height of the box for the introduction in vol. 2.1 that has four authors. It will not work when the number of authors is different and eventually has to be replaced with a more flexible solution.
+$if(author4)$
+\raisebox{-14.6em}{
+$else$
+\raisebox{-6.7em}{
+$endif$
+\includegraphics[width=2.25cm]{cc-by-sa.pdf}
+}
+}
+
+\zgorcidlogo{
+  \includegraphics[width=0.3cm]{ORCIDiD.pdf}
+}
+
+\zgauthors{ % Specify all article authors within this command
+	% Each article author needs to be in a \articleauthor command, the first argument of which is the author's name and the second the institution and contact information
+	\articleauthor{$if(zg_author0_name)$$zg_author0_name$$else$$author$$endif$}{$if(zg_author0_affiliation)$$zg_author0_affiliation$$elseif(institute)$$institute$,$endif$ \href{mailto:$if(zg_author0_email)$$zg_author0_email$$else$$authoremail$$endif$}{$if(zg_author0_email)$$zg_author0_email$$else$$authoremail$$endif$}}{$if(zg_author0_orcid)$
+  \zgorcidlogo \href{https://orcid.org/$zg_author0_orcid$}{https://orcid.org/$zg_author0_orcid$}
+  $endif$}
+
+  $if(author1)$
+  \articleauthor{$author1$}{$institute1$, \href{mailto:$authoremail1$}{$authoremail1$}}{$if(orcid1)$
+  \orcidlogo \href{https://orcid.org/$orcid1$}{https://orcid.org/$orcid1$}
+  $endif$}
+  $endif$
+
+  $if(author2)$
+  \articleauthor{$author2$}{$institute2$, \href{mailto:$authoremail2$}{$authoremail2$}}{$if(orcid2)$
+  \orcidlogo \href{https://orcid.org/$orcid2$}{https://orcid.org/$orcid2$}
+  $endif$}
+  $endif$
+
+  $if(author3)$
+  \articleauthor{$author3$}{$if(institute3)$$institute3$,$endif$ \href{mailto:$authoremail3$}{$authoremail3$}}{$if(orcid3)$
+  \orcidlogo \href{https://orcid.org/$orcid3$}{https://orcid.org/$orcid3$}
+  $endif$}
+  $endif$
+
+  $if(author4)$
+  \articleauthor{$author4$}{$institute4$, \href{mailto:$authoremail4$}{$authoremail4$}}{$if(orcid4)$
+  \orcidlogo \href{https://orcid.org/$orcid4$}{https://orcid.org/$orcid4$}
+  $endif$}
+  $endif$
+
+}
+
+
+$if(zg_authorlist)$
+\zgauthorsheaders{$zg_authorlist$} % Explicit author list from ZG metadata
+$elseif(authorlist)$
+\zgauthorsheaders{$authorlist$} % Fallback to generic Pandoc author list
+$else$
+\zgauthorsheaders{$if(zg_author0_name)$$zg_author0_name$$else$$author$$endif$} % Single author fallback
+$endif$
+
+\zgvolumeandissue{volume $zg_volume$$if(zg_issue)$, number $zg_issue$$endif$} % Combine volume and issue (if issue is present)
+
+\zgvolume{$zg_volume$} % Article volume number
+
+\zgyear{$zg_year$} % Article year
+
+\zgdoi{$zg_doi$} % Article DOI, will be linked automatically
+
+$if(abstract)$
+\zgabstract{$if(zg_abstract)$$zg_abstract$$else$$abstract$$endif$}
+$endif$
+
+\zgkeywords{$for(zg_keywords)$$zg_keywords$$sep$, $endfor$$if(keywords)$$if(zg_keywords)$, $endif$$for(keywords)$$keywords$$sep$, $endfor$$endif$} % Keywords
+
+%----------------------------------------------------------------------------------------
+
+\begin{document}
+
+\titlesection % Output the article title section, automatically populated using the information in the ARTICLE INFORMATION above
+
+%----------------------------------------------------------------------------------------
+%	ARTICLE BODY
+%----------------------------------------------------------------------------------------
+$body$
+
+\end{document}

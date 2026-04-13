@@ -1,0 +1,29 @@
+---
+# Default journal-level branding metadata.
+# This file is automatically used by builder.ps1 when no article-local
+# brand.yml / brand.yaml is found in the issue directory.
+
+zg_brand_journal_name: "Zhovten Games Journal"
+zg_brand_issn: "0000-0000"
+zg_brand_eissn: "0000-0000"
+zg_brand_url: "https://example.org"
+
+# Logo file name (resolved from the selected brand assets directory).
+zg_brand_logo: "LogoZG.png"
+
+# Build-time asset contract for this branding profile.
+# The builder validates that each file from this list exists
+# in the selected brand assets directory.
+zg_brand_required_asset_files:
+  - "LogoZG.png"
+
+# Primary color in HEX without '#'.
+zg_brand_primary_color: "005B96"
+
+# Abstract box background as xcolor gray value in [0,1].
+zg_brand_abstract_bg_gray: "0.93"
+
+# Optional typography tokens for style presets and future extensions.
+zg_brand_font_sans: "IBM Plex Sans"
+zg_brand_font_serif: "Gentium"
+---

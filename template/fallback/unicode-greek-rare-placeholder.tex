@@ -1,0 +1,11 @@
+% Placeholder fallback template for rare Greek Unicode coverage.
+% This file is intentionally minimal and can be replaced with a real mapping later.
+
+\makeatletter
+\@ifundefined{ZGGreekRareFallbackLoaded}{%
+  \newcommand{\ZGGreekRareFallbackLoaded}{}
+  % Reserved for future article-specific fallback declarations, for example:
+  % \newfontfamily\zgGreekRareFont[Script=Greek,Scale=MatchLowercase]{Gentium}
+  % \newunicodechar{ϗ}{{\zgGreekRareFont ϗ}}
+}{}
+\makeatother
