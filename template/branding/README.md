@@ -30,3 +30,5 @@ Brand contract note:
 
 - `zg_brand_required_asset_files` in each brand config is validated by builder
   against the resolved assets directory.
+- `zg_brand_header_left_text` controls odd-page running header text and is not
+  coupled to article author metadata.

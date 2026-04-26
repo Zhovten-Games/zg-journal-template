@@ -3,10 +3,10 @@
 # This file is automatically used by builder.ps1 when no article-local
 # brand.yml / brand.yaml is found in the issue directory.
 
-zg_brand_journal_name: "Zhovten Games Journal"
-zg_brand_issn: "0000-0000"
-zg_brand_eissn: "0000-0000"
-zg_brand_url: "https://example.org"
+zg_brand_journal_name: "Game Studio Zhovten Games"
+zg_brand_issn: ""
+zg_brand_eissn: ""
+zg_brand_url: "https://zhovten-games.github.io/"
 
 # Logo file name (resolved from the selected brand assets directory).
 zg_brand_logo: "LogoZG.png"
@@ -18,10 +18,14 @@ zg_brand_required_asset_files:
   - "LogoZG.png"
 
 # Primary color in HEX without '#'.
-zg_brand_primary_color: "005B96"
+zg_brand_primary_color: "F28C28"
 
 # Abstract box background as xcolor gray value in [0,1].
 zg_brand_abstract_bg_gray: "0.93"
+
+# Left text in running header on odd pages.
+# This is a brand-level style token and is not auto-bound to article authors.
+zg_brand_header_left_text: "Zhovten Games Journal"
 
 # Optional typography tokens for style presets and future extensions.
 zg_brand_font_sans: "IBM Plex Sans"

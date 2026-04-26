@@ -3,6 +3,8 @@
 % LaTeX Class
 % Version 1.1 (October 22, 2025)
 %
+% Modified by Sam Starling (www.linkedin.com/in/sam-starling/, ORCID: https://orcid.org/0009-0009-2621-6372)
+%
 % This template was created by:
 % Vel (enquiries@latextypesetting.com)
 % LaTeXTypesetting.com
@@ -10,7 +12,7 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %----------------------------------------------------------------------------------------
-%	CLASS CONFIGURATION
+% CLASS CONFIGURATION
 %----------------------------------------------------------------------------------------
 
 \NeedsTeXFormat{LaTeX2e}
@@ -22,11 +24,11 @@
 \LoadClass[9pt]{extarticle} % Load the base class
 
 %----------------------------------------------------------------------------------------
-%	REQUIRED PACKAGES AND MISC CONFIGURATIONS
+% REQUIRED PACKAGES AND MISC CONFIGURATIONS
 %----------------------------------------------------------------------------------------
 
 \usepackage{graphicx} % Required for including images
-\usepackage{etoolbox} % Required for toggles used by class internals
+\usepackage{etoolbox} % Required for class toggles and \ifstrempty guards in title metadata blocks
 \newtoggle{introduction}
 \togglefalse{introduction}
 \IfFileExists{bookmark.sty}{\usepackage{bookmark}}{\usepackage{hyperref}} % Required for links used in title block
@@ -41,7 +43,7 @@
 %\setlength{\footnotemargin}{6pt} % Horizontal space between the footnote marker and text
 
 %----------------------------------------------------------------------------------------
-%	MARGINS
+% MARGINS
 %----------------------------------------------------------------------------------------
 
 \usepackage[
@@ -63,7 +65,7 @@
 \makeatother
 
 %----------------------------------------------------------------------------------------
-%	FONTS
+% FONTS
 %----------------------------------------------------------------------------------------
 
 \usepackage{fontspec} % Required for specifying custom fonts
@@ -71,7 +73,7 @@
 \defaultfontfeatures{Ligatures=TeX} % To support LaTeX ligatures (e.g. `` and --)
 
 %----------------------------------------------------------------------------------------
-%   LOCAL FONT PROFILES
+% LOCAL FONT PROFILES
 %----------------------------------------------------------------------------------------
 % Keep font selection centralized so that replacing project fonts requires
 % editing only these declarations.
@@ -140,30 +142,153 @@
 \let\FiraSans\ZGHeadingSans
 \let\IBMPlexSans\ZGUiSans
 \let\liberation\ZGPunctuationSerif
+\RequirePackage[AutoFakeBold=true,AutoFallBack=true]{xeCJK}
+\xeCJKDeclareSubCJKBlock{PrivateZone}{ "F713 }
 
 %----------------------------------------------------------------------------------------
-%   OPTIONAL CJK SUPPORT (project-local)
+% OPTIONAL CJK SUPPORT (project-local, profile-based)
 %----------------------------------------------------------------------------------------
-% This avoids relying on system font discovery (fontconfig), which may be broken
-% on some machines. If the font file is present in template/Fonts, we load it
-% directly.
-\IfFileExists{template/Fonts/BabelStoneHan.ttf}{
-	\RequirePackage[AutoFakeBold=true,AutoFallBack=true]{xeCJK}
-	\xeCJKDeclareSubCJKBlock{PrivateZone}{ "F713 }
-	\IfFontExistsTF{HanaMinB}{
-		\setCJKmainfont[
-			Path=template/Fonts/,
-			FallBack=HanaMinB
-		]{BabelStoneHan.ttf}
+% CJK support is profile-driven:
+% - off     : disable CJK setup
+% - legacy  : BabelStoneHan + HanaMinB fallback (if present)
+% - jp/sc/tc/kr : profile-specific Noto Sans CJK primary + legacy fallback
+% - auto    : select the first installed profile in fixed order
+%             jp -> sc -> tc -> kr, then fallback to legacy
+%
+% This preserves the legacy wide-coverage path for rare glyphs while allowing
+% language-prioritized primary fonts for Japanese/Chinese/Korean text.
+
+\newcommand{\ZGCJKProfile}{legacy}
+
+\newcommand{\ZGCJKLegacyFontFile}{BabelStoneHan.ttf}
+\def\ZGCJKPrimaryFontFile{}
+
+\newcommand{\ZGCJKFontJP}{NotoSansCJKjp-Regular.otf}
+\newcommand{\ZGCJKFontSC}{NotoSansCJKsc-Regular.otf}
+\newcommand{\ZGCJKFontTC}{NotoSansCJKtc-Regular.otf}
+\newcommand{\ZGCJKFontKR}{NotoSansCJKkr-Regular.otf}
+
+\newif\ifZGCJKEnabled
+\ZGCJKEnabledfalse
+
+\newcommand{\ZGEnableCJKPackage}{
+	\ifZGCJKEnabled\else
+		\ZGCJKEnabledtrue
+	\fi
+}
+
+\newcommand{\ZGSetCJKMainFontWithLegacyFallback}[1]{
+	\IfFileExists{template/Fonts/#1}{
+		\ZGEnableCJKPackage
+		\IfFileExists{template/Fonts/\ZGCJKLegacyFontFile}{
+			\setCJKmainfont[
+				Path=template/Fonts/,
+				FallBack={\ZGCJKLegacyFontFile}
+			]{#1}
+		}{
+			\setCJKmainfont[
+				Path=template/Fonts/
+			]{#1}
+		}
+		\ClassInfo{ZGCoreArticle_2026}{CJK profile active with primary font: #1}
 	}{
-		\setCJKmainfont[
-			Path=template/Fonts/
-		]{BabelStoneHan.ttf}
+		\ClassWarningNoLine{ZGCoreArticle_2026}{
+			Requested CJK primary font not found: #1.\MessageBreak
+			Falling back to legacy CJK configuration
+		}
+		\ZGConfigureLegacyCJK
 	}
-}{}
+}
+
+\newcommand{\ZGConfigureLegacyCJK}{
+	\IfFileExists{template/Fonts/\ZGCJKLegacyFontFile}{
+		\ZGEnableCJKPackage
+		\IfFontExistsTF{HanaMinB}{
+			\setCJKmainfont[
+				Path=template/Fonts/,
+				FallBack=HanaMinB
+			]{\ZGCJKLegacyFontFile}
+			\ClassInfo{ZGCoreArticle_2026}{CJK legacy fallback includes HanaMinB}
+		}{
+			\setCJKmainfont[
+				Path=template/Fonts/
+			]{\ZGCJKLegacyFontFile}
+			\ClassInfo{ZGCoreArticle_2026}{CJK legacy fallback uses BabelStoneHan only}
+		}
+		\ClassInfo{ZGCoreArticle_2026}{CJK profile active: legacy}
+	}{
+		\ClassWarningNoLine{ZGCoreArticle_2026}{
+			Legacy CJK font not found: template/Fonts/\ZGCJKLegacyFontFile.\MessageBreak
+			CJK glyph coverage disabled
+		}
+	}
+}
+
+\newcommand{\ZGResolveAutoCJKProfile}{
+	\IfFileExists{template/Fonts/\ZGCJKFontJP}{
+		\def\ZGCJKPrimaryFontFile{\ZGCJKFontJP}
+	}{
+		\IfFileExists{template/Fonts/\ZGCJKFontSC}{
+			\def\ZGCJKPrimaryFontFile{\ZGCJKFontSC}
+		}{
+			\IfFileExists{template/Fonts/\ZGCJKFontTC}{
+				\def\ZGCJKPrimaryFontFile{\ZGCJKFontTC}
+			}{
+				\IfFileExists{template/Fonts/\ZGCJKFontKR}{
+					\def\ZGCJKPrimaryFontFile{\ZGCJKFontKR}
+				}{
+					\def\ZGCJKPrimaryFontFile{}
+				}
+			}
+		}
+	}
+}
+
+\newcommand{\ZGConfigureCJKFonts}{
+	\def\ZGProfileOff{off}
+	\def\ZGProfileLegacy{legacy}
+	\def\ZGProfileAuto{auto}
+	\def\ZGProfileJP{jp}
+	\def\ZGProfileSC{sc}
+	\def\ZGProfileTC{tc}
+	\def\ZGProfileKR{kr}
+
+	\ifx\ZGCJKProfile\ZGProfileOff
+		\ClassInfo{ZGCoreArticle_2026}{CJK profile active: off}
+	\else
+		\ifx\ZGCJKProfile\ZGProfileLegacy
+			\ZGConfigureLegacyCJK
+		\else
+			\ifx\ZGCJKProfile\ZGProfileJP
+				\ZGSetCJKMainFontWithLegacyFallback{\ZGCJKFontJP}
+			\else
+				\ifx\ZGCJKProfile\ZGProfileSC
+					\ZGSetCJKMainFontWithLegacyFallback{\ZGCJKFontSC}
+				\else
+					\ifx\ZGCJKProfile\ZGProfileTC
+						\ZGSetCJKMainFontWithLegacyFallback{\ZGCJKFontTC}
+					\else
+						\ifx\ZGCJKProfile\ZGProfileKR
+							\ZGSetCJKMainFontWithLegacyFallback{\ZGCJKFontKR}
+						\else
+							\ZGResolveAutoCJKProfile
+							\ifx\ZGCJKPrimaryFontFile\empty
+								\ZGConfigureLegacyCJK
+							\else
+								\ZGSetCJKMainFontWithLegacyFallback{\ZGCJKPrimaryFontFile}
+							\fi
+						\fi
+					\fi
+				\fi
+			\fi
+		\fi
+	\fi
+}
+
+\AtEndPreamble{\ZGConfigureCJKFonts}
 
 %----------------------------------------------------------------------------------------
-%	HEADERS AND FOOTERS
+% HEADERS AND FOOTERS
 %----------------------------------------------------------------------------------------
 
 \usepackage{fancyhdr} % Required for customizing headers and footers
@@ -174,16 +299,27 @@
 \fancyhf{} % Clear default headers/footers
 
 \fancyhead[RE]{\small\MakeUppercase{\headertitle}} % Right even page header
-\fancyhead[LO]{\small\MakeUppercase{\articleauthorsheaders}} % Left odd page header
+\fancyhead[LO]{\small\MakeUppercase{\zgheaderlefttextvalue}}
 \fancyhead[LE, RO]{\small\thepage} % Left even and right odd page header
 
 %----------------------------------------------------------------------------------------
-%	SECTIONS
+% SECTIONS
 %----------------------------------------------------------------------------------------
 
 \usepackage[nobottomtitles]{titlesec} % Required for modifying sections, passing the option to avoid titles in the bottom of the page
 
 \setcounter{secnumdepth}{0} % Don't number sections at any level
+
+% Create stable PDF destinations for manually referenced headings.
+% With secnumdepth set to 0, LaTeX does not create numbered-section reference
+% anchors, so Pandoc heading labels may otherwise resolve to Doc-Start.
+% The patch inserts a hyperref anchor before each visible heading while keeping
+% section numbering disabled and preserving the existing titlesec formatting.
+\makeatletter
+\pretocmd{\section}{\phantomsection}{}{\ClassWarning{ZGCoreArticle_2026}{Could not patch \string\section\space for PDF heading anchors}}
+\pretocmd{\subsection}{\phantomsection}{}{\ClassWarning{ZGCoreArticle_2026}{Could not patch \string\subsection\space for PDF heading anchors}}
+\pretocmd{\subsubsection}{\phantomsection}{}{\ClassWarning{ZGCoreArticle_2026}{Could not patch \string\subsubsection\space for PDF heading anchors}}
+\makeatother
 
 %------------------------------------------------
 
@@ -226,7 +362,7 @@
 
 
 %----------------------------------------------------------------------------------------
-%	TABLES
+% TABLES
 %----------------------------------------------------------------------------------------
 
 \usepackage[usenames, svgnames]{xcolor} % Required for defining and using custom colors
@@ -249,7 +385,7 @@
 \arrayrulecolor{ZGprimary} % Table rule color
 
 %----------------------------------------------------------------------------------------
-%	CAPTIONS
+% CAPTIONS
 %----------------------------------------------------------------------------------------
 
 \usepackage{caption} % Required for customizing captions
@@ -266,7 +402,7 @@
 \captionsetup[figure]{labelformat=figbox} % Set the label format for figures to use the box
 
 %----------------------------------------------------------------------------------------
-%	LISTS
+% LISTS
 %----------------------------------------------------------------------------------------
 
 \usepackage{enumitem} % Required for list customization
@@ -274,12 +410,12 @@
 \setlist{itemsep=0pt, topsep=0pt} % Customize spacing around and inside lists
 
 %----------------------------------------------------------------------------------------
-%	LINKS
+% LINKS
 %----------------------------------------------------------------------------------------
-
+%
 % Temporarily moved this section into the pandoc LaTex template -- YG
 % \usepackage{hyperref} % Required for links
-
+%
 % \hypersetup{
 %	colorlinks=true, % Whether to color the text of links
 %	urlcolor=ZGprimary, % Color for \url and \href links
@@ -289,7 +425,7 @@
 %}
 
 %----------------------------------------------------------------------------------------
-%	ARTICLE TITLE SECTION
+% ARTICLE TITLE SECTION
 %----------------------------------------------------------------------------------------
 
 \newcommand{\titlesection}{ % Command to output the title section of the article on the first page
@@ -306,20 +442,33 @@
 		\vspace{0pt} % Hack to ensure correct vertical alignment
 		\raggedleft % Right align
 		\scriptsize % Reduce font size
-		\IBMPlexSans % Use the Fira Sans font
+		\IBMPlexSans % Use IBM Plex Sans
 		
 		\vspace{0.3em}
 		\textbf{\zgjournalname}\\
-		\articleyear, \articlevolumeandissue  % Year, volume, and issue
+		\ifdefempty{\articleyear}{\articlevolumeandissue}{\ifdefempty{\articlevolumeandissue}{\articleyear}{\articleyear, \articlevolumeandissue}} % Year/volume-issue fallback chain that avoids dangling separators
 		\smallskip % Small vertical break
 		
 		
-		ISSN: \zgjournalissn\\ % print ISSN
-		e-ISSN: \zgjournaleissn\\ % online ISSN
-		\href{\zgjournalurl}{\nolinkurl{\zgjournalurl}} % Journal URL
+		\ifdefempty{\zgjournalissn}{}{ISSN: \zgjournalissn\\} % Print ISSN only when a value is provided
+		\ifdefempty{\zgjournaleissn}{}{e-ISSN: \zgjournaleissn\\} % Print online ISSN only when a value is provided
+		\ifdefempty{\zgjournalurl}{}{\href{\zgjournalurl}{\nolinkurl{\zgjournalurl}}\\} % Print journal URL only when a value is provided
+		\ifdefempty{\zgarticledoilabel}{}{DOI: \href{\zgarticledoiurl}{\nolinkurl{\zgarticledoilabel}}} % DOI compatibility mode: accepts either bare DOI or full DOI URL.
 	\endminipage
 	
-	\vspace{1.25cm} % Vertical whitespace
+	\vspace{0.85cm} % Vertical whitespace
+
+	\noindent\minipage[t]{0.68\textwidth}
+		\raggedright
+		{\footnotesize \zglicensetext}
+	\endminipage
+	\hfill
+	\minipage[t]{0.32\textwidth}
+		\raggedleft
+		\ccbox
+	\endminipage
+
+	\vspace{0.55cm} % Vertical whitespace
 
 	\noindent{\FiraSans\fontsize{26pt}{24pt}\selectfont\raggedright\textbf{\articletitle}\par} % Article title
 	
@@ -328,20 +477,6 @@
 	\noindent\minipage[t]{0.68\textwidth} % Left column width
 		\raggedright % Suppress hyphenation
 		\articleauthors % Author(s)
-		
-		{\footnotesize Published under the Creative Commons Attribution-ShareAlike 4.0 license.}
-	\endminipage
-	\hfill
-	\minipage[t]{0.32\textwidth} % Right column width
-		\raggedleft % Right align
-		
-		DOI: \href{https://www.doi.org/\DOI}{\DOI} % DOI
-		
-		\medskip % Vertical whitespace
-		
-	%	$if(author1)$\raisebox{-6.7em}{$endif$\includegraphics[width=2.25cm]{template/Figures/cc-by-sa.pdf}$if(author1)$}$endif$ % Creative commons license badge
-	\ccbox
-	
 	\endminipage
 
 	\iftoggle{introduction}{%don't draw the abstract box if 'introduction' is on
@@ -357,14 +492,19 @@
 
 \newcommand{\articleauthor}[3]{ % Command to output each author in the title section
 	{\fontsize{16pt}{16pt}\selectfont #1}\\ % Author name
-	#2\\ % Author institution and contact information
-	#3 % ORCID logo and link
+	% Render affiliation/email and ORCID without producing an extra blank line
+	% when affiliation/email is empty and only ORCID is provided.
+	\if\relax\detokenize{#2}\relax
+		#3\\
+	\else
+		#2\if\relax\detokenize{#3}\relax\else\\#3\fi\\
+	\fi
 
 	\medskip % Vertical whitespace
 }
 
 %----------------------------------------------------------------------------------------
-%	CUSTOM BOX
+% CUSTOM BOX
 %----------------------------------------------------------------------------------------
 
 \usepackage[most]{tcolorbox} % Required for colored boxes
@@ -397,7 +537,7 @@
 }
 
 %----------------------------------------------------------------------------------------
-%	CUSTOM COMMANDS
+% CUSTOM COMMANDS
 %----------------------------------------------------------------------------------------
 
 \newcommand{\articletitle}[1]{\renewcommand{\articletitle}{#1}}
@@ -407,7 +547,10 @@
 \newcommand{\articleauthors}[1]{\renewcommand{\articleauthors}{#1}}
 \newcommand{\ccbox}[1]{\renewcommand{\ccbox}{#1}}
 \newcommand{\orcidlogo}[1]{\renewcommand{\orcidlogo}{#1}}
-\newcommand{\articleauthorsheaders}[1]{\renewcommand{\articleauthorsheaders}{#1}}
+\newcommand{\zgarticleauthorsheadersvalue}{}
+\newcommand{\articleauthorsheaders}[1]{\renewcommand{\zgarticleauthorsheadersvalue}{#1}}
+\newcommand{\zgheaderlefttextvalue}{}
+\newcommand{\headerlefttext}[1]{\renewcommand{\zgheaderlefttextvalue}{#1}}
 \newcommand{\articleyear}[1]{\renewcommand{\articleyear}{#1}}
 \newcommand{\DOI}[1]{\renewcommand{\DOI}{#1}}
 \newcommand{\keywords}[1]{\renewcommand{\keywords}{#1}}

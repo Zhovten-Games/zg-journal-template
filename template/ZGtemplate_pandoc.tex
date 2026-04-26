@@ -1,14 +1,13 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Zhovten Games Game Studio Article
 % LaTeX Template
-% Version 1.1 (April 18, 2022)
+% Version 1.7 (April 19, 2026)
 %
 % This template was created by:
 % Vel (enquiries@latextypesetting.com)
 % LaTeXTypesetting.com
 %
-% Modified by Yegor Grebnev (yegor@phoenixterrace.com) 
-%
+% Modified by Sam Starling (www.linkedin.com/in/sam-starling/, ORCID: https://orcid.org/0009-0009-2621-6372)
 %
 %!TEX program = xelatex
 % Note: this template must be compiled with XeLaTeX rather than PDFLaTeX
@@ -84,8 +83,14 @@
   \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 
 
-$if(csl-refs)$
-% definitions for citeproc citations
+% CSL/citeproc support is kept unconditional here because the build pipeline
+% can inject pre-rendered bibliography sections that already contain
+% \begin{CSLReferences} ... \end{CSLReferences} even when the final pandoc pass
+% itself is executed without --citeproc (for example with suppress-bibliography=true).
+% Without these definitions XeLaTeX fails with:
+%   LaTeX Error: Environment CSLReferences undefined.
+% In other words, the bibliography block is already in the payload, so the
+% template must always know how to typeset it.
 \NewDocumentCommand\citeproctext{}{}
 \NewDocumentCommand\citeproc{mm}{%
   \begingroup\def\citeproctext{#2}\cite{#1}\endgroup}
@@ -120,7 +125,6 @@ $if(csl-refs)$
 \newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelwidth}{\strut#1\strut}}
 \newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{\strut#1\strut}}
 \newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
-$endif$
 
 
 \usepackage[obeyspaces,spaces,hyphens]{xurl}
@@ -182,12 +186,22 @@ $if(zg_brand_url)$
 \setzgjournalurl{$zg_brand_url$}
 $endif$
 
+$if(zg_license_text)$
+\setzglicensetext{$zg_license_text$}
+$endif$
+
 $if(zg_brand_primary_color)$
 \setzgprimarycolorhtml{$zg_brand_primary_color$}
 $endif$
 
 $if(zg_brand_abstract_bg_gray)$
 \setzgabstractbggray{$zg_brand_abstract_bg_gray$}
+$endif$
+
+$if(zg_brand_header_left_text)$
+\setzgheaderlefttext{$zg_brand_header_left_text$}
+$else$
+\setzgheaderlefttext{}
 $endif$
 
 \hypersetup{
@@ -222,16 +236,7 @@ $else$
 \zgheadertitle{$if(zg_title)$$zg_title$$else$$title$$endif$} % If the shorter title is not available, use the default one
 $endif$
 
-\zgccbox{
-% The following is a dirty hack to increase the height of the box for the introduction in vol. 2.1 that has four authors. It will not work when the number of authors is different and eventually has to be replaced with a more flexible solution.
-$if(author4)$
-\raisebox{-14.6em}{
-$else$
-\raisebox{-6.7em}{
-$endif$
-\includegraphics[width=2.25cm]{cc-by-sa.pdf}
-}
-}
+\zgccbox{\includegraphics[width=2.25cm]{cc-by-sa.pdf}}
 
 \zgorcidlogo{
   \includegraphics[width=0.3cm]{ORCIDiD.pdf}
@@ -239,52 +244,66 @@ $endif$
 
 \zgauthors{ % Specify all article authors within this command
 	% Each article author needs to be in a \articleauthor command, the first argument of which is the author's name and the second the institution and contact information
-	\articleauthor{$if(zg_author0_name)$$zg_author0_name$$else$$author$$endif$}{$if(zg_author0_affiliation)$$zg_author0_affiliation$$elseif(institute)$$institute$,$endif$ \href{mailto:$if(zg_author0_email)$$zg_author0_email$$else$$authoremail$$endif$}{$if(zg_author0_email)$$zg_author0_email$$else$$authoremail$$endif$}}{$if(zg_author0_orcid)$
-  \zgorcidlogo \href{https://orcid.org/$zg_author0_orcid$}{https://orcid.org/$zg_author0_orcid$}
-  $endif$}
+  $if(zg_authors)$
+  $for(zg_authors)$
+  \articleauthor{$zg_authors.name$}{$if(zg_authors.affiliation)$$zg_authors.affiliation$$if(zg_authors.email)$, \href{mailto:$zg_authors.email$}{$zg_authors.email$}$endif$$else$$if(zg_authors.email)$\href{mailto:$zg_authors.email$}{$zg_authors.email$}$endif$$endif$}{$if(zg_authors.orcid)$\zgorcidlogo\ \url{$zg_authors.orcid$}$endif$$if(zg_authors.doi)$$if(zg_authors.orcid)$\\$endif$DOI: \url{$zg_authors.doi$}$endif$}
+  $endfor$
+  $else$
+  \articleauthor{$if(zg_author0_name)$$zg_author0_name$$else$$author$$endif$}{$if(zg_author0_affiliation)$$zg_author0_affiliation$$if(zg_author0_email)$, \href{mailto:$zg_author0_email$}{$zg_author0_email$}$elseif(authoremail)$, \href{mailto:$authoremail$}{$authoremail$}$endif$$elseif(institute)$$institute$$if(zg_author0_email)$, \href{mailto:$zg_author0_email$}{$zg_author0_email$}$elseif(authoremail)$, \href{mailto:$authoremail$}{$authoremail$}$endif$$else$$if(zg_author0_email)$\href{mailto:$zg_author0_email$}{$zg_author0_email$}$elseif(authoremail)$\href{mailto:$authoremail$}{$authoremail$}$endif$$endif$}{$if(zg_author0_orcid)$\zgorcidlogo\ \url{$zg_author0_orcid$}$elseif(zg_author_orcid)$\zgorcidlogo\ \url{$zg_author_orcid$}$endif$}
 
   $if(author1)$
-  \articleauthor{$author1$}{$institute1$, \href{mailto:$authoremail1$}{$authoremail1$}}{$if(orcid1)$
-  \orcidlogo \href{https://orcid.org/$orcid1$}{https://orcid.org/$orcid1$}
-  $endif$}
+  \articleauthor{$author1$}{$if(institute1)$$institute1$$if(authoremail1)$, \href{mailto:$authoremail1$}{$authoremail1$}$endif$$else$$if(authoremail1)$\href{mailto:$authoremail1$}{$authoremail1$}$endif$$endif$}{$if(zg_author1_orcid)$\zgorcidlogo \href{$zg_author1_orcid$}{\nolinkurl{$zg_author1_orcid$}}$elseif(orcid1)$\zgorcidlogo \href{$orcid1$}{\nolinkurl{$orcid1$}}$endif$}
   $endif$
 
   $if(author2)$
-  \articleauthor{$author2$}{$institute2$, \href{mailto:$authoremail2$}{$authoremail2$}}{$if(orcid2)$
-  \orcidlogo \href{https://orcid.org/$orcid2$}{https://orcid.org/$orcid2$}
-  $endif$}
+  \articleauthor{$author2$}{$if(institute2)$$institute2$$if(authoremail2)$, \href{mailto:$authoremail2$}{$authoremail2$}$endif$$else$$if(authoremail2)$\href{mailto:$authoremail2$}{$authoremail2$}$endif$$endif$}{$if(zg_author2_orcid)$\zgorcidlogo \href{$zg_author2_orcid$}{\nolinkurl{$zg_author2_orcid$}}$elseif(orcid2)$\zgorcidlogo \href{$orcid2$}{\nolinkurl{$orcid2$}}$endif$}
   $endif$
 
   $if(author3)$
-  \articleauthor{$author3$}{$if(institute3)$$institute3$,$endif$ \href{mailto:$authoremail3$}{$authoremail3$}}{$if(orcid3)$
-  \orcidlogo \href{https://orcid.org/$orcid3$}{https://orcid.org/$orcid3$}
-  $endif$}
+  \articleauthor{$author3$}{$if(institute3)$$institute3$$if(authoremail3)$, \href{mailto:$authoremail3$}{$authoremail3$}$endif$$else$$if(authoremail3)$\href{mailto:$authoremail3$}{$authoremail3$}$endif$$endif$}{$if(zg_author3_orcid)$\zgorcidlogo \href{$zg_author3_orcid$}{\nolinkurl{$zg_author3_orcid$}}$elseif(orcid3)$\zgorcidlogo \href{$orcid3$}{\nolinkurl{$orcid3$}}$endif$}
   $endif$
 
   $if(author4)$
-  \articleauthor{$author4$}{$institute4$, \href{mailto:$authoremail4$}{$authoremail4$}}{$if(orcid4)$
-  \orcidlogo \href{https://orcid.org/$orcid4$}{https://orcid.org/$orcid4$}
-  $endif$}
+  \articleauthor{$author4$}{$if(institute4)$$institute4$$if(authoremail4)$, \href{mailto:$authoremail4$}{$authoremail4$}$endif$$else$$if(authoremail4)$\href{mailto:$authoremail4$}{$authoremail4$}$endif$$endif$}{$if(zg_author4_orcid)$\zgorcidlogo \href{$zg_author4_orcid$}{\nolinkurl{$zg_author4_orcid$}}$elseif(orcid4)$\zgorcidlogo \href{$orcid4$}{\nolinkurl{$orcid4$}}$endif$}
+  $endif$
   $endif$
 
 }
 
-
 $if(zg_authorlist)$
-\zgauthorsheaders{$zg_authorlist$} % Explicit author list from ZG metadata
+\zgauthorsheaders{$zg_authorlist$} % Legacy metadata channel retained for compatibility.
 $elseif(authorlist)$
-\zgauthorsheaders{$authorlist$} % Fallback to generic Pandoc author list
+\zgauthorsheaders{$authorlist$} % Legacy metadata channel retained for compatibility.
 $else$
-\zgauthorsheaders{$if(zg_author0_name)$$zg_author0_name$$else$$author$$endif$} % Single author fallback
+\zgauthorsheaders{$if(zg_author0_name)$$zg_author0_name$$else$$author$$endif$} % Legacy single-author fallback.
 $endif$
 
+$if(zg_volume)$
 \zgvolumeandissue{volume $zg_volume$$if(zg_issue)$, number $zg_issue$$endif$} % Combine volume and issue (if issue is present)
-
 \zgvolume{$zg_volume$} % Article volume number
+$elseif(zg_issue)$
+\zgvolumeandissue{number $zg_issue$} % Fallback when only issue is provided
+\zgvolume{}
+$else$
+\zgvolumeandissue{}
+\zgvolume{}
+$endif$
 
+$if(zg_year)$
 \zgyear{$zg_year$} % Article year
+$else$
+\zgyear{}
+$endif$
 
-\zgdoi{$zg_doi$} % Article DOI, will be linked automatically
+$if(zg_doi)$
+\zgdoi{$zg_doi$} % Article DOI from ZG metadata (highest priority)
+$elseif(doi)$
+\zgdoi{$doi$} % Fallback DOI from standard Pandoc metadata key
+$elseif(DOI)$
+\zgdoi{$DOI$} % Legacy uppercase DOI fallback
+$else$
+\zgdoi{}
+$endif$
 
 $if(abstract)$
 \zgabstract{$if(zg_abstract)$$zg_abstract$$else$$abstract$$endif$}

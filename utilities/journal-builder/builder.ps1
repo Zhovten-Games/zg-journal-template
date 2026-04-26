@@ -6,6 +6,7 @@ param(
     [string]$BrandProfileDir,
     [string]$BrandConfig,
     [string]$BrandAssetsDir,
+    [string]$AuthorsConfig,
     [switch]$NormalizeDoubleDates,
     [string]$ConfigJson,
     [ValidateSet("none", "all", "keys")]
@@ -418,11 +419,21 @@ class PandocMetadataReader {
         $this.Logger = $logger
     }
 
-    [pscustomobject]Read([string]$inputMdPath, [string]$issueDir) {
-        $jsonText = $this.Runner.RunAndCapture(
-            "pandoc",
-            @("-f", "markdown", "-t", "json", $inputMdPath)
-        )
+    [pscustomobject]Read([string]$inputMdPath, [string]$issueDir, [string[]]$metadataFiles) {
+        $pandocArgs = New-Object System.Collections.Generic.List[string]
+        $pandocArgs.Add("-f")
+        $pandocArgs.Add("markdown")
+        $pandocArgs.Add("-t")
+        $pandocArgs.Add("json")
+
+        foreach ($metadataFile in $metadataFiles) {
+            if (-not [string]::IsNullOrWhiteSpace($metadataFile)) {
+                $pandocArgs.Add("--metadata-file=$metadataFile")
+            }
+        }
+
+        $pandocArgs.Add($inputMdPath)
+        $jsonText = $this.Runner.RunAndCapture("pandoc", $pandocArgs.ToArray())
 
         $doc = $jsonText | ConvertFrom-Json -Depth 100
         if ($null -eq $doc -or -not $doc.PSObject.Properties.Match("meta").Count) {
@@ -430,8 +441,10 @@ class PandocMetadataReader {
                 BibliographyPaths = @()
                 BibliographySections = @()
                 DisableGlobalReferences = $false
+                LinkCitations = $true
                 UnicodeFontGroups = @()
                 UnicodeFallbackTemplate = $null
+                HasAnyAuthor = $false
             }
         }
 
@@ -456,9 +469,89 @@ class PandocMetadataReader {
             BibliographyPaths = @($resolvedBibliography)
             BibliographySections = @($this.ReadBibliographySections($meta, $issueDir))
             DisableGlobalReferences = $this.ReadMetaBoolean($meta, "zg_disable_global_references", $false)
+            LinkCitations = $this.ReadMetaBoolean($meta, "link-citations", $true)
             UnicodeFontGroups = @($this.ReadMetaStringList($meta, "zg_unicode_font_groups"))
             UnicodeFallbackTemplate = $this.ReadMetaString($meta, "zg_unicode_fallback_template")
+            HasAnyAuthor = $this.ReadHasAnyAuthor($meta)
         }
+    }
+
+    hidden [bool]ReadHasAnyAuthor([object]$meta) {
+        if ($null -eq $meta) {
+            return $false
+        }
+
+        $authorCandidates = @(
+            "zg_authors",
+            "zg_author0_name",
+            "author",
+            "author1",
+            "author2",
+            "author3",
+            "author4"
+        )
+
+        foreach ($candidateKey in $authorCandidates) {
+            if (-not $meta.PSObject.Properties.Match($candidateKey).Count) {
+                continue
+            }
+
+            if ($this.MetaValueHasNonEmptyContent($meta.$candidateKey)) {
+                return $true
+            }
+        }
+
+        return $false
+    }
+
+    hidden [bool]MetaValueHasNonEmptyContent([object]$metaValue) {
+        # Scope guard: keep this helper strictly for author-presence checks.
+        # If metadata presence rules expand beyond author detection, extract a dedicated
+        # inspector class (for example: PandocMetaPresenceChecker) instead of growing this reader.
+        if ($null -eq $metaValue -or -not $metaValue.PSObject.Properties.Match("t").Count) {
+            return $false
+        }
+
+        switch ($metaValue.t) {
+            "MetaString" {
+                return -not [string]::IsNullOrWhiteSpace([string]$metaValue.c)
+            }
+            "MetaInlines" {
+                $inlineText = $this.ReadInlinesAsString($metaValue.c)
+                return -not [string]::IsNullOrWhiteSpace($inlineText)
+            }
+            "MetaBlocks" {
+                $blockText = $this.ReadBlocksAsString($metaValue.c)
+                return -not [string]::IsNullOrWhiteSpace($blockText)
+            }
+            "MetaList" {
+                foreach ($entry in $metaValue.c) {
+                    if ($this.MetaValueHasNonEmptyContent($entry)) {
+                        return $true
+                    }
+                }
+
+                return $false
+            }
+            "MetaMap" {
+                if ($null -eq $metaValue.c) {
+                    return $false
+                }
+
+                foreach ($property in $metaValue.c.PSObject.Properties) {
+                    if ($this.MetaValueHasNonEmptyContent($property.Value)) {
+                        return $true
+                    }
+                }
+
+                return $false
+            }
+            default {
+                return $false
+            }
+        }
+
+        return $false
     }
 
     hidden [object[]]ReadBibliographySections([object]$meta, [string]$issueDir) {
@@ -667,53 +760,35 @@ class SectionedBibliographyRenderer {
         $this.Logger = $logger
     }
 
-    [pscustomobject]PrepareEffectiveInput(
-        [string]$inputMdPath,
+    [string]RenderSectionedBibliographyLatex(
         [string]$issueDir,
         [string]$cslPath,
-        [object[]]$sections
+        [object[]]$sections,
+        [bool]$linkCitations,
+        [System.Collections.Generic.List[string]]$tempFiles
     ) {
         if ($null -eq $sections -or $sections.Count -eq 0) {
-            return [pscustomobject]@{
-                InputPath = $inputMdPath
-                TemporaryFiles = @()
-            }
+            return $null
         }
 
         $this.ValidateSections($sections)
         $sectionBlocks = New-Object System.Collections.Generic.List[string]
-        $tempFiles = New-Object System.Collections.Generic.List[string]
 
         foreach ($section in $sections) {
-            $bibliographyMarkdown = $this.RenderSectionBibliography($issueDir, $cslPath, [string]$section.BibliographyPath, $tempFiles)
-            $level = $this.NormalizeHeaderLevel([string]$section.Level)
-            $headerPrefix = "#" * $level
-            $sectionBlocks.Add("$headerPrefix $([string]$section.Title)")
+            $bibliographyLatex = $this.RenderSectionBibliography(
+                $issueDir,
+                $cslPath,
+                [string]$section.BibliographyPath,
+                $linkCitations,
+                $tempFiles
+            )
+            $headerCommand = $this.GetLatexSectionCommand([string]$section.Level)
+            $sectionBlocks.Add("$headerCommand{$([string]$section.Title)}")
+            $sectionBlocks.Add($bibliographyLatex.Trim())
             $sectionBlocks.Add("")
-            $sectionBlocks.Add($bibliographyMarkdown.Trim())
-            $sectionBlocks.Add("")
         }
 
-        $marker = "<!-- ZG_BIBLIOGRAPHY_SECTIONS -->"
-        $sourceText = Get-Content -Path $inputMdPath -Raw -Encoding utf8
-        $generatedBlock = ($sectionBlocks -join [Environment]::NewLine).Trim()
-        if ($sourceText.Contains($marker)) {
-            $sourceText = $sourceText.Replace($marker, $generatedBlock)
-        }
-        else {
-            $sourceText = "$sourceText`n`n$generatedBlock`n"
-            $this.Logger.Warning("Marker '$marker' was not found. Appending generated sectioned bibliography block to the end of the document.")
-        }
-
-        $generatedInputPath = Join-Path $issueDir ("__zg_autogen_bib_sections_" + [System.Guid]::NewGuid().ToString("N") + ".md")
-        Set-Content -Path $generatedInputPath -Value $sourceText -Encoding utf8
-        $tempFiles.Add($generatedInputPath)
-        $this.Logger.Info("Generated temporary input Markdown with sectioned bibliographies: $generatedInputPath")
-
-        return [pscustomobject]@{
-            InputPath = $generatedInputPath
-            TemporaryFiles = $tempFiles.ToArray()
-        }
+        return ($sectionBlocks -join [Environment]::NewLine).Trim()
     }
 
     [void]CleanupTemporaryFiles([string[]]$paths) {
@@ -859,9 +934,16 @@ class SectionedBibliographyRenderer {
         return $normalized
     }
 
-    hidden [string]RenderSectionBibliography([string]$issueDir, [string]$cslPath, [string]$bibliographyPath, [System.Collections.Generic.List[string]]$tempFiles) {
+    hidden [string]RenderSectionBibliography(
+        [string]$issueDir,
+        [string]$cslPath,
+        [string]$bibliographyPath,
+        [bool]$linkCitations,
+        [System.Collections.Generic.List[string]]$tempFiles
+    ) {
         $stubPath = Join-Path $issueDir ("__zg_bib_stub_" + [System.Guid]::NewGuid().ToString("N") + ".md")
         $this.Logger.Info("Resolved bibliography path for stub: >$bibliographyPath<")
+        $this.Logger.Info("Section bibliography citeproc link-citations mode: " + ($(if ($linkCitations) { "true" } else { "false" })))
         $this.Logger.Info(
             "Bibliography path codepoints: " + (
                 ($bibliographyPath.ToCharArray() | ForEach-Object { "U+{0:X4}" -f [int][char]$_ }) -join " "
@@ -876,30 +958,120 @@ bibliography:
 ---
 "@
         Set-Content -Path $stubPath -Value $stubContent -Encoding utf8
-        $tempFiles.Add($stubPath)
+        if ($null -ne $tempFiles) {
+            $tempFiles.Add($stubPath)
+        }
 
         $rendered = $this.Runner.RunAndCapture(
             "pandoc",
             @(
                 "-f", "markdown",
-                "-t", "gfm",
+                "-t", "latex",
                 "--citeproc",
                 "--csl=$cslPath",
+                "-M", ("link-citations=" + ($(if ($linkCitations) { "true" } else { "false" }))),
                 $stubPath
             )
         )
 
-        return $this.StripReferencesHeading([string]$rendered).Trim()
+        $referencesBlock = $this.ExtractCslReferencesBlock([string]$rendered)
+        $sanitizedBlock = $this.RemoveSectionLevelReferencesAnchor($referencesBlock)
+        $anchoredBlock = $this.InjectPerEntryHypertargets($sanitizedBlock)
+        return $anchoredBlock.Trim()
     }
 
-    hidden [string]StripReferencesHeading([string]$text) {
+    hidden [string]ExtractCslReferencesBlock([string]$latexText) {
+        if ([string]::IsNullOrWhiteSpace($latexText)) {
+            return ""
+        }
+
+        $pattern = [regex]"(?s)(\\begin\{CSLReferences\}.*?\\end\{CSLReferences\})"
+        $match = $pattern.Match($latexText)
+        if ($match.Success) {
+            return [string]$match.Groups[1].Value
+        }
+
+        $this.Logger.Warning("CSLReferences block not found in section bibliography stub output; falling back to full rendered output.")
+        return $latexText
+    }
+
+    hidden [string]RemoveSectionLevelReferencesAnchor([string]$text) {
         if ([string]::IsNullOrWhiteSpace($text)) {
             return ""
         }
 
-        $headingPattern = [regex]"(?m)^\s*#+\s+.*?\s*\r?\n"
-        $normalized = $headingPattern.Replace($text, "", 1)
+        $normalized = $text
+        $normalized = [regex]::Replace($normalized, "(?m)^\s*\\hypertarget\{refs\}\{\}\s*$", "")
+        $normalized = [regex]::Replace($normalized, "(?m)^\s*\\label\{refs\}\s*$", "")
+        $normalized = [regex]::Replace($normalized, "(?m)^\s*\\phantomsection\s*$", "")
         return $normalized.Trim()
+    }
+
+    [void]ReplaceGlobalBibliographyBlockInTex(
+        [string]$texPath,
+        [string]$replacementLatex
+    ) {
+        if ([string]::IsNullOrWhiteSpace($texPath) -or -not (Test-Path -LiteralPath $texPath)) {
+            throw "TeX file for bibliography replacement not found: $texPath"
+        }
+
+        if ([string]::IsNullOrWhiteSpace($replacementLatex)) {
+            throw "Replacement sectioned bibliography LaTeX is empty."
+        }
+
+        $texContent = Get-Content -Path $texPath -Raw -Encoding utf8
+        $pattern = [regex]'(?s)\\begin\{CSLReferences\}.*?\\end\{CSLReferences\}'
+        $matches = $pattern.Matches($texContent)
+
+        if ($null -eq $matches -or $matches.Count -eq 0) {
+            throw "Global CSLReferences block was not found in final TeX output. Cannot replace bibliography with sectioned version."
+        }
+
+        $targetMatch = $matches[$matches.Count - 1]
+
+        $updatedContent =
+            $texContent.Substring(0, $targetMatch.Index) +
+            $replacementLatex +
+            $texContent.Substring($targetMatch.Index + $targetMatch.Length)
+
+        Set-Content -Path $texPath -Value $updatedContent -Encoding utf8
+        $this.Logger.Info("Replaced final CSLReferences block with sectioned bibliography LaTeX in: $texPath")
+    }
+
+    hidden [string]InjectPerEntryHypertargets([string]$text) {
+        if ([string]::IsNullOrWhiteSpace($text)) {
+            return ""
+        }
+
+        return [regex]::Replace(
+            $text,
+            '(?m)^(\s*)\\bibitem\[(.*?)\]\{(ref-[^}]+)\}',
+            {
+                param($match)
+
+                $indent = $match.Groups[1].Value
+                $fullBibItem = $match.Value
+                $targetId = $match.Groups[3].Value
+
+                return "$indent\hypertarget{$targetId}{}" + [Environment]::NewLine + $fullBibItem
+            }
+        )
+    }
+
+    hidden [string]GetLatexSectionCommand([string]$rawLevel) {
+        $level = $this.NormalizeHeaderLevel($rawLevel)
+        $command = "\subsection*"
+
+        switch ($level) {
+            2 { $command = "\section*"; break }
+            3 { $command = "\subsection*"; break }
+            4 { $command = "\subsubsection*"; break }
+            5 { $command = "\paragraph*"; break }
+            6 { $command = "\subparagraph*"; break }
+            default { $command = "\subsection*"; break }
+        }
+
+        return $command
     }
 
     hidden [int]NormalizeHeaderLevel([string]$rawLevel) {
@@ -946,6 +1118,15 @@ class MetadataPreflightValidator {
         if ($fontGroups.Count -gt 0) {
             $this.Logger.Info("Validated $($fontGroups.Count) zg_unicode_font_groups entries.")
         }
+    }
+
+    [void]ValidateRequiredAuthor([bool]$hasAnyAuthor) {
+        if ($hasAnyAuthor) {
+            $this.Logger.Info("Validated required metadata: at least one author is specified.")
+            return
+        }
+
+        throw "Missing required metadata field: at least one author must be specified (e.g. 'zg_author0_name' or 'author')."
     }
 
     [void]ValidateFallbackTemplate([string]$templateRoot, [string]$fallbackTemplateName) {
@@ -1299,6 +1480,47 @@ class BrandConfigurationResolver {
     }
 }
 
+class AuthorsConfigurationResolver {
+    [BuildLogger]$Logger
+
+    AuthorsConfigurationResolver([BuildLogger]$logger) {
+        $this.Logger = $logger
+    }
+
+    [string]Resolve([string]$issueDir, [string]$explicitConfig) {
+        if (-not [string]::IsNullOrWhiteSpace($explicitConfig)) {
+            return $this.ResolveFilePath($issueDir, $explicitConfig, "Authors config file")
+        }
+
+        $issueCandidates = @(
+            (Join-Path $issueDir "authors.yaml"),
+            (Join-Path $issueDir "authors.yml")
+        )
+        foreach ($candidate in $issueCandidates) {
+            if (Test-Path $candidate -PathType Leaf) {
+                $this.Logger.Info("Using article-local authors config file: $candidate")
+                return (Resolve-Path $candidate).Path
+            }
+        }
+
+        $this.Logger.Info("Authors config file was not found. The builder will use inline Markdown author metadata.")
+        return $null
+    }
+
+    hidden [string]ResolveFilePath([string]$issueDir, [string]$filePath, [string]$label) {
+        $resolved = $filePath
+        if (-not [System.IO.Path]::IsPathRooted($resolved)) {
+            $resolved = Join-Path $issueDir $resolved
+        }
+
+        if (-not (Test-Path $resolved -PathType Leaf)) {
+            throw "$label is missing or invalid: $resolved"
+        }
+
+        return (Resolve-Path $resolved).Path
+    }
+}
+
 class BrandContractValidator {
     [BuildLogger]$Logger
 
@@ -1413,7 +1635,7 @@ $IssueDir = (Resolve-Path $IssueDir).Path
 Set-Location $IssueDir
 
 $logger = [BuildLogger]::new($IssueDir, $LogFileName, $AppendLog.IsPresent)
-$temporaryBibliographyRenderFiles = @()
+$temporaryBibliographyRenderFiles = New-Object System.Collections.Generic.List[string]
 $runner = $null
 
 try {
@@ -1468,8 +1690,22 @@ try {
         $logger.Info("Brand sources are mixed by design (config source '$($brandSettings.ConfigSource)' + assets source '$($brandSettings.AssetsSource)'). This is valid, but verify expected logo/colors before publishing.")
     }
 
+    $authorsResolver = [AuthorsConfigurationResolver]::new($logger)
+    $authorsConfigPath = $authorsResolver.Resolve($IssueDir, $AuthorsConfig)
+    if (-not [string]::IsNullOrWhiteSpace($authorsConfigPath)) {
+        $logger.Info("Authors config metadata file: $authorsConfigPath")
+    }
+
+    $metadataFiles = New-Object System.Collections.Generic.List[string]
+    if (-not [string]::IsNullOrWhiteSpace($authorsConfigPath)) {
+        $metadataFiles.Add($authorsConfigPath)
+    }
+    if (-not [string]::IsNullOrWhiteSpace($brandSettings.ConfigPath)) {
+        $metadataFiles.Add($brandSettings.ConfigPath)
+    }
+
     $metadataReader = [PandocMetadataReader]::new($runner, $logger)
-    $metadata = $metadataReader.Read($inputMdPath, $IssueDir)
+    $metadata = $metadataReader.Read($inputMdPath, $IssueDir, $metadataFiles.ToArray())
 
     $templateResolver = [TemplateFileResolver]::new($logger)
     $tplTex = $templateResolver.ResolvePandocTemplate($TemplateRoot)
@@ -1481,6 +1717,7 @@ try {
     $brandContractValidator.Validate($brandSettings.ConfigPath, $brandSettings.AssetsDir)
 
     $preflightValidator = [MetadataPreflightValidator]::new($logger)
+    $preflightValidator.ValidateRequiredAuthor([bool]$metadata.HasAnyAuthor)
     $preflightValidator.ValidateUnicodeFontGroups($metadata.UnicodeFontGroups)
     $preflightValidator.ValidateFallbackTemplate($TemplateRoot, $metadata.UnicodeFallbackTemplate)
     $preflightValidator.ValidateBibliographySectionsAgainstBibliographyList($metadata.BibliographyPaths, $metadata.BibliographySections)
@@ -1522,21 +1759,23 @@ try {
 
     $cslPath = Join-Path $TemplateRoot "template\zg_nocontextualvolume_rev2026.csl"
     $effectiveInputPath = $inputMdPath
+    $sectionedBibliographyRenderer = $null
+    $sectionedBibliographyLatex = $null
     if ($metadata.BibliographySections.Count -gt 0) {
         $sectionedBibliographyRenderer = [SectionedBibliographyRenderer]::new($runner, $logger)
-        $preparedInput = $sectionedBibliographyRenderer.PrepareEffectiveInput(
-            $inputMdPath,
+        $sectionedBibliographyLatex = $sectionedBibliographyRenderer.RenderSectionedBibliographyLatex(
             $IssueDir,
             $cslPath,
-            $metadata.BibliographySections
+            $metadata.BibliographySections,
+            [bool]$metadata.LinkCitations,
+            $temporaryBibliographyRenderFiles
         )
-        $effectiveInputPath = $preparedInput.InputPath
-        $temporaryBibliographyRenderFiles = @($preparedInput.TemporaryFiles)
-        $logger.Info("Sectioned bibliography renderer is enabled for this build.")
+        $logger.Info("Sectioned bibliography renderer prepared LaTeX replacement block for post-processing.")
     }
 
     $pandocArgs = @(
         "--filter=pandoc-crossref",
+        "--citeproc",
         "-C",
         "-s",
         "-t", "latex",
@@ -1546,6 +1785,12 @@ try {
         "--csl=$cslPath",
         "--template=$tplTex"
     )
+    $pandocArgs += "-M"
+    $pandocArgs += ("link-citations=" + ($(if ($metadata.LinkCitations) { "true" } else { "false" })))
+    $logger.Info("Citation-to-bibliography hyperlinks are " + ($(if ($metadata.LinkCitations) { "enabled" } else { "disabled" })) + " (link-citations metadata).")
+    if (-not [string]::IsNullOrWhiteSpace($authorsConfigPath)) {
+        $pandocArgs += "--metadata-file=$authorsConfigPath"
+    }
     if (-not [string]::IsNullOrWhiteSpace($brandSettings.ConfigPath)) {
         $pandocArgs += "--metadata-file=$($brandSettings.ConfigPath)"
     }
@@ -1554,10 +1799,13 @@ try {
         $pandocArgs += "-M"
         $pandocArgs += "zg_brand_assets_dir=$normalizedAssetsDir"
     }
-    if ($metadata.DisableGlobalReferences -or $metadata.BibliographySections.Count -gt 0) {
+    if ($metadata.DisableGlobalReferences -and $metadata.BibliographySections.Count -eq 0) {
         $pandocArgs += "-M"
         $pandocArgs += "suppress-bibliography=true"
         $logger.Info("Global citeproc bibliography block is disabled (suppress-bibliography=true).")
+    }
+    elseif ($metadata.BibliographySections.Count -gt 0) {
+        $logger.Info("Global citeproc bibliography block will be generated first and then replaced with sectioned bibliography LaTeX.")
     }
 
     $logger.Info("Running pandoc in $IssueDir")
@@ -1566,6 +1814,12 @@ try {
     $texInputPath = Join-Path $IssueDir "$OutputName.tex"
     if (-not (Test-Path $texInputPath)) {
         throw "Expected TeX file not found: $texInputPath"
+    }
+    if ($metadata.BibliographySections.Count -gt 0 -and -not [string]::IsNullOrWhiteSpace($sectionedBibliographyLatex)) {
+        $sectionedBibliographyRenderer.ReplaceGlobalBibliographyBlockInTex(
+            $texInputPath,
+            $sectionedBibliographyLatex
+        )
     }
 
     $oldTexInputs = $env:TEXINPUTS
@@ -1638,7 +1892,7 @@ finally {
     if ($null -ne $runner -and $temporaryBibliographyRenderFiles.Count -gt 0) {
         try {
             $cleanupRenderer = [SectionedBibliographyRenderer]::new($runner, $logger)
-            $cleanupRenderer.CleanupTemporaryFiles($temporaryBibliographyRenderFiles)
+            $cleanupRenderer.CleanupTemporaryFiles($temporaryBibliographyRenderFiles.ToArray())
         }
         catch {
             $logger.Warning("Temporary bibliography cleanup failed: $($_.Exception.Message)")

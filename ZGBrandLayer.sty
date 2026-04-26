@@ -4,15 +4,20 @@
 % Brand palette and metadata aliases (primary blue color).
 \RequirePackage{graphicx}
 \RequirePackage[usenames, svgnames]{xcolor}
+\RequirePackage{xstring}
 \definecolor{ZGprimary}{HTML}{005B96}
 \definecolor{ZGabstractbg}{gray}{0.93}
 
 \newcommand{\zgjournalname}{Zhovten Games Journal}
-\newcommand{\zgjournalissn}{2752-3462}
-\newcommand{\zgjournaleissn}{2752-3470}
-\newcommand{\zgjournalurl}{https://www.zhovtengames.com}
+\newcommand{\zgjournalissn}{}
+\newcommand{\zgjournaleissn}{}
+\newcommand{\zgjournalurl}{}
 \newcommand{\zglogofile}{logoupdorigsm.pdf.png}
 \newcommand{\zgbrandassetsdir}{}
+\newcommand{\zglicensetext}{Published under the Creative Commons Attribution-ShareAlike 4.0 license.}
+\newcommand{\zgarticledoi}{}
+\newcommand{\zgarticledoiurl}{}
+\newcommand{\zgarticledoilabel}{}
 
 \newcommand{\setzgjournalname}[1]{\renewcommand{\zgjournalname}{#1}}
 \newcommand{\setzgjournalissn}[1]{\renewcommand{\zgjournalissn}{#1}}
@@ -20,8 +25,10 @@
 \newcommand{\setzgjournalurl}[1]{\renewcommand{\zgjournalurl}{#1}}
 \newcommand{\setzglogo}[1]{\renewcommand{\zglogofile}{#1}}
 \newcommand{\setzgbrandassetsdir}[1]{\renewcommand{\zgbrandassetsdir}{#1}\graphicspath{{#1/}{template/Figures/}{./}}}
+\newcommand{\setzglicensetext}[1]{\renewcommand{\zglicensetext}{#1}}
 \newcommand{\setzgprimarycolorhtml}[1]{\definecolor{ZGprimary}{HTML}{#1}}
 \newcommand{\setzgabstractbggray}[1]{\definecolor{ZGabstractbg}{gray}{#1}}
+\newcommand{\setzgheaderlefttext}[1]{\headerlefttext{#1}}
 
 % Game Studio metadata wrappers.
 \newcommand{\zgtitle}[1]{\articletitle{#1}}
@@ -31,7 +38,25 @@
 \newcommand{\zgauthors}[1]{\articleauthors{#1}}
 \newcommand{\zgauthorsheaders}[1]{\articleauthorsheaders{#1}}
 \newcommand{\zgyear}[1]{\articleyear{#1}}
-\newcommand{\zgdoi}[1]{\DOI{#1}}
+\newcommand{\zg@normalizedoi}[1]{%
+	\renewcommand{\zgarticledoiurl}{#1}%
+	\renewcommand{\zgarticledoilabel}{#1}%
+	\IfBeginWith{#1}{https://doi.org/}{\StrBehind[1]{#1}{https://doi.org/}[\zgarticledoilabel]}{}%
+	\IfBeginWith{#1}{http://doi.org/}{\StrBehind[1]{#1}{http://doi.org/}[\zgarticledoilabel]}{}%
+	\IfBeginWith{#1}{https://www.doi.org/}{\StrBehind[1]{#1}{https://www.doi.org/}[\zgarticledoilabel]}{}%
+	\IfBeginWith{#1}{http://www.doi.org/}{\StrBehind[1]{#1}{http://www.doi.org/}[\zgarticledoilabel]}{}%
+	\IfBeginWith{#1}{https://dx.doi.org/}{\StrBehind[1]{#1}{https://dx.doi.org/}[\zgarticledoilabel]}{}%
+	\IfBeginWith{#1}{http://dx.doi.org/}{\StrBehind[1]{#1}{http://dx.doi.org/}[\zgarticledoilabel]}{}%
+	\IfBeginWith{#1}{https://}{}
+	{%
+		\IfBeginWith{#1}{http://}{}{\renewcommand{\zgarticledoiurl}{https://doi.org/#1}}%
+	}%
+}
+\newcommand{\zgdoi}[1]{%
+	\renewcommand{\zgarticledoi}{#1}% Canonical DOI storage for title metadata.
+	\zg@normalizedoi{#1}%
+	\DOI{#1}% Backward compatibility with legacy class behavior.
+}
 \newcommand{\zgkeywords}[1]{\keywords{#1}}
 \newcommand{\zgabstract}[1]{\articleabstract{#1}}
 \newcommand{\zgccbox}[1]{\ccbox{#1}}
