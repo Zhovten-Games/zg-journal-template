@@ -1,13 +1,25 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{ZGBrandLayer}[2026/04/06 Zhovten Games Game Studio branding layer]
 
-% Brand palette and metadata aliases (primary blue color).
+
+%----------------------------------------------------------------------------------------
+% PACKAGE DEPENDENCIES
+%----------------------------------------------------------------------------------------
+
 \RequirePackage{graphicx}
 \RequirePackage[usenames, svgnames]{xcolor}
 \RequirePackage{xstring}
+
+
+%----------------------------------------------------------------------------------------
+% BRAND DEFAULTS
+%----------------------------------------------------------------------------------------
+
+% Brand palette.
 \definecolor{ZGprimary}{HTML}{005B96}
 \definecolor{ZGabstractbg}{gray}{0.93}
 
+% Journal and article metadata defaults.
 \newcommand{\zgjournalname}{Zhovten Games Journal}
 \newcommand{\zgjournalissn}{}
 \newcommand{\zgjournaleissn}{}
@@ -18,6 +30,11 @@
 \newcommand{\zgarticledoi}{}
 \newcommand{\zgarticledoiurl}{}
 \newcommand{\zgarticledoilabel}{}
+
+
+%----------------------------------------------------------------------------------------
+% BRAND SETTERS
+%----------------------------------------------------------------------------------------
 
 \newcommand{\setzgjournalname}[1]{\renewcommand{\zgjournalname}{#1}}
 \newcommand{\setzgjournalissn}[1]{\renewcommand{\zgjournalissn}{#1}}
@@ -30,6 +47,11 @@
 \newcommand{\setzgabstractbggray}[1]{\definecolor{ZGabstractbg}{gray}{#1}}
 \newcommand{\setzgheaderlefttext}[1]{\headerlefttext{#1}}
 
+
+%----------------------------------------------------------------------------------------
+% METADATA WRAPPERS
+%----------------------------------------------------------------------------------------
+
 % Game Studio metadata wrappers.
 \newcommand{\zgtitle}[1]{\articletitle{#1}}
 \newcommand{\zgheadertitle}[1]{\headertitle{#1}}
@@ -38,6 +60,12 @@
 \newcommand{\zgauthors}[1]{\articleauthors{#1}}
 \newcommand{\zgauthorsheaders}[1]{\articleauthorsheaders{#1}}
 \newcommand{\zgyear}[1]{\articleyear{#1}}
+
+
+%----------------------------------------------------------------------------------------
+% DOI NORMALIZATION
+%----------------------------------------------------------------------------------------
+
 \newcommand{\zg@normalizedoi}[1]{%
 	\renewcommand{\zgarticledoiurl}{#1}%
 	\renewcommand{\zgarticledoilabel}{#1}%
@@ -57,6 +85,12 @@
 	\zg@normalizedoi{#1}%
 	\DOI{#1}% Backward compatibility with legacy class behavior.
 }
+
+
+%----------------------------------------------------------------------------------------
+% CONTENT METADATA WRAPPERS
+%----------------------------------------------------------------------------------------
+
 \newcommand{\zgkeywords}[1]{\keywords{#1}}
 \newcommand{\zgabstract}[1]{\articleabstract{#1}}
 \newcommand{\zgccbox}[1]{\ccbox{#1}}

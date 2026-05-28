@@ -38,9 +38,14 @@ This directory contains the main engineering documentation for the repository.
 
 - `operations/software-versions.md` — pinned/recommended software versions and upgrade risks.
 
-## 7. Reference examples
+## 7. Development
+
+- `development/source-style.md` — source organization and comment/blank-line rules for `.tex`, `.cls`, and `.sty` files.
+
+## 8. Reference examples
 
 - `issues/example-sectioned-bibliography-canon-horror/` — primary **sectioned** bibliography example.
 - `issues/example-global-bibliography-minimal/` — primary **global** bibliography example.
 - `issues/regression/citation-links/` — regression fixtures for bibliography links.
 - `issues/regression/doi-metadata-fallback/` — regression fixtures for DOI metadata fallback.
+- `issues/regression/pandoc-compatibility-smoke/` — smoke fixture for Pandoc code blocks, captionless tables, and task lists.

@@ -61,3 +61,37 @@
 4. Только затем анализировать редкие edge-case проблемы движка.
 
 Такой порядок обычно минимизирует время локализации отказа и снижает риск ложных исправлений.
+
+## 6) Отказы совместимости с Pandoc
+
+Эти отказы относятся к слою совместимости Pandoc-шаблона в `template/ZGtemplate_pandoc.tex`. Обычный вывод Pandoc не должен требовать метаданных downstream-статьи, локальных LaTeX-фрагментов статьи или проектных обходных исправлений.
+
+### Fenced и highlighted code blocks
+
+Pandoc может генерировать `Shaded`, `Highlighting` и token macros, например `NormalTok`, `KeywordTok` и связанные команды подсветки синтаксиса, когда fenced Markdown code blocks конвертируются с включённой подсветкой.
+
+Поддержка в шаблоне: Pandoc-шаблон включает `$highlighting-macros$` внутри раздела совместимости с Pandoc.
+
+Симптом отказа: `Environment Shaded undefined`.
+
+Владелец: слой шаблона, а не метаданные downstream-статьи.
+
+### Captionless longtables
+
+Pandoc может генерировать `\def\LTcaptype{none}` для captionless Markdown tables, которые превращаются в `longtable` blocks. Некоторые комбинации `caption`/`longtable` всё равно ищут счётчик с именем `none`.
+
+Поддержка в шаблоне: Pandoc-шаблон определяет безопасный фиктивный счётчик `none` для captionless longtables.
+
+Симптом отказа: `No counter 'none' defined`.
+
+Владелец: слой совместимости Pandoc-шаблона.
+
+### GitHub-style task lists
+
+Pandoc может генерировать `\boxtimes` и `\square` для checked и unchecked Markdown task-list items.
+
+Поддержка в шаблоне: Pandoc-шаблон подключает `amssymb` в блоке совместимости Pandoc task lists.
+
+Симптом отказа: `Undefined control sequence \boxtimes`.
+
+Владелец: слой совместимости Pandoc-шаблона.

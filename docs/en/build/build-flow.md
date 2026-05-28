@@ -25,7 +25,20 @@ Result: a prepared build context suitable for deterministic execution.
 
 Result: intermediate TeX reflecting the document structure and selected modes.
 
-## 4) PDF compilation
+## 4) Pandoc → LaTeX compatibility stage
+
+Ordinary Markdown is converted by Pandoc into LaTeX through `template/ZGtemplate_pandoc.tex`. This Pandoc template layer is where ordinary Pandoc-generated LaTeX compatibility is applied before XeLaTeX compilation.
+
+The template layer owns compatibility for:
+
+- fenced and highlighted code blocks through `$highlighting-macros$`;
+- captionless longtables through a dummy `none` counter for Pandoc output such as `\def\LTcaptype{none}`;
+- GitHub-style task lists through `amssymb` support for `\boxtimes` and `\square`;
+- image scaling helpers and citation/CSL helper definitions.
+
+Downstream articles should not need ad-hoc `header-includes` for ordinary Pandoc output. Diagnostics for these cases belong in `failure-modes.md`; responsibility boundaries are described in `../templates/layers.md`; source-organization rules are described in `../development/source-style.md`.
+
+## 5) PDF compilation
 
 1. The LaTeX chain runs (one or multiple passes depending on references/toc/citations).
 2. Bibliography helper processing may run between passes when required.
@@ -33,13 +46,13 @@ Result: intermediate TeX reflecting the document structure and selected modes.
 
 Result: final PDF and accompanying logs.
 
-## 5) Post-processing
+## 6) Post-processing
 
 - Validate bibliography links and section integrity.
 - Validate metadata fallbacks (for example DOI) where auto-fill is expected.
 - Clean up or preserve intermediate artifacts according to run mode.
 
-## 6) Quality checkpoints
+## 7) Quality checkpoints
 
 - Build completes without critical TeX errors.
 - No broken bibliography links in final PDF.

@@ -53,11 +53,19 @@
 Роль:
 
 - связывает metadata (`zg_*`) с командами классов;
+- владеет совместимостью Pandoc-generated LaTeX для lists, tables, task lists, images, citeproc/CSL и code highlighting;
 - содержит citeproc/CSL definitions;
 - определяет поведение bibliography-потока в TeX;
 - подключает optional Unicode fallback template.
 
 Критичные места:
+
+Зона ответственности совместимости с Pandoc:
+
+- fenced и highlighted code blocks поддерживаются через `$highlighting-macros$`, чтобы были определены `Shaded`, `Highlighting`, `NormalTok`, `KeywordTok` и связанные token macros;
+- captionless longtables поддерживаются через фиктивный счётчик `none` для вывода Pandoc с `\def\LTcaptype{none}`;
+- GitHub-style task-list checkboxes поддерживаются подключением `amssymb` для `\boxtimes` и `\square`;
+- `$for(header-includes)$` остаётся после compatibility-блоков, которыми владеет шаблон, чтобы article-level includes были финальным локальным слоем переопределений.
 
 - окружения `CSLReferences` и связанный рендер;
 - условные блоки DOI fallback (`zg_doi`, `doi`, `DOI`);

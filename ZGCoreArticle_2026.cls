@@ -11,6 +11,7 @@
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+
 %----------------------------------------------------------------------------------------
 % CLASS CONFIGURATION
 %----------------------------------------------------------------------------------------
@@ -18,32 +19,37 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesClass{ZGCoreArticle_2026}[2026/03/20 Zhovten Games Game Studio Core Article Class v1.0]
 
+% Pass class options through to the base article implementation.
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{extarticle}} % Pass through any extra options specified to the base class
 \ProcessOptions\relax % Process class options
 
 \LoadClass[9pt]{extarticle} % Load the base class
 
+
 %----------------------------------------------------------------------------------------
-% REQUIRED PACKAGES AND MISC CONFIGURATIONS
+% PACKAGE DEPENDENCIES AND GLOBAL SETTINGS
 %----------------------------------------------------------------------------------------
 
 \usepackage{graphicx} % Required for including images
 \usepackage{etoolbox} % Required for class toggles and \ifstrempty guards in title metadata blocks
+% Feature toggles and title-link assets.
 \newtoggle{introduction}
 \togglefalse{introduction}
 \IfFileExists{bookmark.sty}{\usepackage{bookmark}}{\usepackage{hyperref}} % Required for links used in title block
 \graphicspath{{template/Figures/}{./}} % Specifies where to look for included images (trailing slash required)
 
+% Global paragraph and leading defaults.
 \setlength{\parindent}{0pt} % Paragraph indentation
 \setlength{\parskip}{7pt} % Vertical space between paragraphs
-
 \linespread{1.2} % Increase default line spacing (leading)
 
+% Footnote placement.
 \usepackage[marginal, bottom]{footmisc} % Force footnotes to the left margin and bottom of the page
 %\setlength{\footnotemargin}{6pt} % Horizontal space between the footnote marker and text
 
+
 %----------------------------------------------------------------------------------------
-% MARGINS
+% LAYOUT AND PAGE GEOMETRY
 %----------------------------------------------------------------------------------------
 
 \usepackage[
@@ -64,16 +70,17 @@
 \newcommand{\leftmarginwidth}{\Gm@lmargin} % Store the left margin width for use elsewhere
 \makeatother
 
+
 %----------------------------------------------------------------------------------------
-% FONTS
+% FONT DEPENDENCIES
 %----------------------------------------------------------------------------------------
 
 \usepackage{fontspec} % Required for specifying custom fonts
-
 \defaultfontfeatures{Ligatures=TeX} % To support LaTeX ligatures (e.g. `` and --)
 
+
 %----------------------------------------------------------------------------------------
-% LOCAL FONT PROFILES
+% LOCAL LATIN FONT PROFILES
 %----------------------------------------------------------------------------------------
 % Keep font selection centralized so that replacing project fonts requires
 % editing only these declarations.
@@ -132,8 +139,8 @@
 	]
 }
 
+% Activate local Latin font families.
 \ZGSetMainSerifFont
-
 \ZGSetHeadingSansFont
 \ZGSetPunctuationSerifFont
 \ZGSetUiSansFont
@@ -142,8 +149,11 @@
 \let\FiraSans\ZGHeadingSans
 \let\IBMPlexSans\ZGUiSans
 \let\liberation\ZGPunctuationSerif
+
+% CJK package setup is generic class infrastructure, not Pandoc compatibility.
 \RequirePackage[AutoFakeBold=true,AutoFallBack=true]{xeCJK}
 \xeCJKDeclareSubCJKBlock{PrivateZone}{ "F713 }
+
 
 %----------------------------------------------------------------------------------------
 % OPTIONAL CJK SUPPORT (project-local, profile-based)
@@ -158,6 +168,7 @@
 % This preserves the legacy wide-coverage path for rare glyphs while allowing
 % language-prioritized primary fonts for Japanese/Chinese/Korean text.
 
+% Profile defaults and font file names.
 \newcommand{\ZGCJKProfile}{legacy}
 
 \newcommand{\ZGCJKLegacyFontFile}{BabelStoneHan.ttf}
@@ -171,6 +182,7 @@
 \newif\ifZGCJKEnabled
 \ZGCJKEnabledfalse
 
+% CJK profile activation helpers.
 \newcommand{\ZGEnableCJKPackage}{
 	\ifZGCJKEnabled\else
 		\ZGCJKEnabledtrue
@@ -224,6 +236,7 @@
 	}
 }
 
+% Auto profile resolution follows the documented JP -> SC -> TC -> KR order.
 \newcommand{\ZGResolveAutoCJKProfile}{
 	\IfFileExists{template/Fonts/\ZGCJKFontJP}{
 		\def\ZGCJKPrimaryFontFile{\ZGCJKFontJP}
@@ -287,10 +300,12 @@
 
 \AtEndPreamble{\ZGConfigureCJKFonts}
 
+
 %----------------------------------------------------------------------------------------
 % HEADERS AND FOOTERS
 %----------------------------------------------------------------------------------------
 
+% Running header/footer setup.
 \usepackage{fancyhdr} % Required for customizing headers and footers
 \pagestyle{fancy} % Enable custom headers and footers
 
@@ -302,14 +317,16 @@
 \fancyhead[LO]{\small\MakeUppercase{\zgheaderlefttextvalue}}
 \fancyhead[LE, RO]{\small\thepage} % Left even and right odd page header
 
+
 %----------------------------------------------------------------------------------------
-% SECTIONS
+% HEADING STYLES
 %----------------------------------------------------------------------------------------
 
 \usepackage[nobottomtitles]{titlesec} % Required for modifying sections, passing the option to avoid titles in the bottom of the page
 
 \setcounter{secnumdepth}{0} % Don't number sections at any level
 
+% Heading anchors.
 % Create stable PDF destinations for manually referenced headings.
 % With secnumdepth set to 0, LaTeX does not create numbered-section reference
 % anchors, so Pandoc heading labels may otherwise resolve to Doc-Start.
@@ -321,8 +338,7 @@
 \pretocmd{\subsubsection}{\phantomsection}{}{\ClassWarning{ZGCoreArticle_2026}{Could not patch \string\subsubsection\space for PDF heading anchors}}
 \makeatother
 
-%------------------------------------------------
-
+% Section heading format.
 \titleformat
 	{\section} % Section type being modified
 	[block] % Section layout type, can be: hang, block, display, runin, leftmargin, rightmargin, drop, wrap, frame
@@ -334,8 +350,7 @@
 
 \titlespacing*{\section}{0pt}{\baselineskip}{-3pt} % Spacing around section titles, the order is: left, before and after
 
-%------------------------------------------------
-
+% Subsection heading format.
 \titleformat
 	{\subsection} % Section type being modified
 	[block] % Section layout type, can be: hang, block, display, runin, leftmargin, rightmargin, drop, wrap, frame
@@ -347,8 +362,7 @@
 
 \titlespacing*{\subsection}{0pt}{8pt}{0pt} % Spacing around section titles, the order is: left, before and after
 
-%------------------------------------------------
-
+% Subsubsection heading format.
 \titleformat
 	{\subsubsection} % Section type being modified
 	[block] % Section layout type, can be: hang, block, display, runin, leftmargin, rightmargin, drop, wrap, frame
@@ -365,6 +379,7 @@
 % TABLES
 %----------------------------------------------------------------------------------------
 
+% Table package dependencies and column helpers.
 \usepackage[usenames, svgnames]{xcolor} % Required for defining and using custom colors
 
 \usepackage{booktabs} % Required for better horizontal rules in tables
@@ -380,9 +395,9 @@
 \usepackage{longtable} % Required for tables that can span multiple pages
 \setlength{\LTleft}{0pt} % Whitespace to the left of longtables
 
-
 \usepackage{colortbl} % Required for coloring table row/cell backgrounds 
 \arrayrulecolor{ZGprimary} % Table rule color
+
 
 %----------------------------------------------------------------------------------------
 % CAPTIONS
@@ -396,10 +411,12 @@
 \captionsetup{labelsep=none} % Remove the default separator in favor of the one added in the box
 \captionsetup{font=small} % Reduce captions font size
 
+% Boxed caption labels.
 \DeclareCaptionLabelFormat{tabbox}{\raisebox{-3pt}{\begin{captionlabelbox}#1\hspace{2pt}#2:\end{captionlabelbox}}\hspace{6pt}} % Define a caption style for tables to put the label in a box
 \captionsetup[table]{labelformat=tabbox} % Set the label format for tables to use the box
 \DeclareCaptionLabelFormat{figbox}{\raisebox{-4.5pt}{\begin{captionlabelbox}#1\hspace{2pt}#2:\end{captionlabelbox}}\hspace{6pt}} % Define a caption style for figures to put the label in a box
 \captionsetup[figure]{labelformat=figbox} % Set the label format for figures to use the box
+
 
 %----------------------------------------------------------------------------------------
 % LISTS
@@ -408,6 +425,7 @@
 \usepackage{enumitem} % Required for list customization
 
 \setlist{itemsep=0pt, topsep=0pt} % Customize spacing around and inside lists
+
 
 %----------------------------------------------------------------------------------------
 % LINKS
@@ -424,10 +442,12 @@
 %
 %}
 
+
 %----------------------------------------------------------------------------------------
-% ARTICLE TITLE SECTION
+% ARTICLE METADATA AND TITLE RENDERING
 %----------------------------------------------------------------------------------------
 
+% First-page article title block.
 \newcommand{\titlesection}{ % Command to output the title section of the article on the first page
 	\thispagestyle{empty} % Suppress headers and footers on this page
 
@@ -490,6 +510,7 @@
 	}
 }
 
+% Author line rendering in the title block.
 \newcommand{\articleauthor}[3]{ % Command to output each author in the title section
 	{\fontsize{16pt}{16pt}\selectfont #1}\\ % Author name
 	% Render affiliation/email and ORCID without producing an extra blank line
@@ -503,12 +524,14 @@
 	\medskip % Vertical whitespace
 }
 
+
 %----------------------------------------------------------------------------------------
-% CUSTOM BOX
+% CUSTOM BOXES
 %----------------------------------------------------------------------------------------
 
 \usepackage[most]{tcolorbox} % Required for colored boxes
 
+% Abstract and caption label boxes.
 \newtcolorbox{abstractbox}{
 	colback=ZGabstractbg, % Box content background color
 	coltext=black, % Box content text color
@@ -536,8 +559,9 @@
 	halign=center, % Horizontally center
 }
 
+
 %----------------------------------------------------------------------------------------
-% CUSTOM COMMANDS
+% METADATA SETTER COMMANDS
 %----------------------------------------------------------------------------------------
 
 \newcommand{\articletitle}[1]{\renewcommand{\articletitle}{#1}}

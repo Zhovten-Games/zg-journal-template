@@ -8,7 +8,7 @@ Language versions: [EN](../../en/build/README.md) | **RU**
 
 - `build-flow.md` — пошаговый сценарий сборки: входы, промежуточные артефакты и финальный PDF.
 - `bibliography-modes.md` — два режима библиографии (глобальный и секционный) и их влияние на пост-обработку.
-- `failure-modes.md` — типовые отказы, симптомы и порядок диагностики.
+- `failure-modes.md` — типовые отказы, симптомы, порядок диагностики и failure modes совместимости с Pandoc.
 
 ## Быстрый маршрут чтения
 
@@ -21,3 +21,7 @@ Language versions: [EN](../../en/build/README.md) | **RU**
 - `../architecture/overview.md` — верхнеуровневая схема и границы ответственности.
 - `../builder/internal-architecture.md` — внутренняя реализация утилиты сборки.
 - `../templates/layers.md` — роли TeX-слоёв и точек расширения.
+
+## Regression smoke fixtures
+
+- `../../issues/regression/pandoc-compatibility-smoke/` — проверяет fenced code blocks, captionless tables и task-list checkboxes, если доступны Pandoc и XeLaTeX.

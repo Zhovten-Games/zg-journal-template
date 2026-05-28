@@ -38,9 +38,14 @@
 
 - `operations/software-versions.md` — зафиксированные и рекомендуемые версии ПО, риски обновления.
 
-## 7. Референс-примеры
+## 7. Разработка
+
+- `development/source-style.md` — правила организации исходников, комментариев и пустых строк для файлов `.tex`, `.cls` и `.sty`.
+
+## 8. Референс-примеры
 
 - `issues/example-sectioned-bibliography-canon-horror/` — основной пример **секционной** библиографии.
 - `issues/example-global-bibliography-minimal/` — основной пример **обычной** (глобальной) библиографии.
 - `issues/regression/citation-links/` — фикстуры регрессии для ссылок в библиографии.
 - `issues/regression/doi-metadata-fallback/` — фикстуры регрессии для fallback DOI-метаданных.
+- `issues/regression/pandoc-compatibility-smoke/` — smoke fixture для Pandoc code blocks, captionless tables и task lists.

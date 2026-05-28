@@ -53,11 +53,19 @@ Critical zones:
 Role:
 
 - maps metadata (`zg_*`) to class commands;
+- owns Pandoc-generated LaTeX compatibility for lists, tables, task lists, images, citeproc/CSL, and code highlighting;
 - includes citeproc/CSL definitions;
 - defines bibliography-flow behavior in TeX;
 - includes optional Unicode fallback template.
 
 Critical zones:
+
+Pandoc compatibility ownership:
+
+- fenced and highlighted code blocks are supported with `$highlighting-macros$` so `Shaded`, `Highlighting`, `NormalTok`, `KeywordTok`, and related token macros are defined;
+- captionless longtables are supported by a dummy `none` counter for Pandoc output that emits `\def\LTcaptype{none}`;
+- GitHub-style task-list checkboxes are supported by loading `amssymb` for `\boxtimes` and `\square`;
+- `$for(header-includes)$` remains after the template-owned compatibility blocks so article-level includes stay the final local override layer.
 
 - `CSLReferences` environments and associated rendering;
 - conditional DOI fallback blocks (`zg_doi`, `doi`, `DOI`);

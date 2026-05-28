@@ -8,7 +8,7 @@ This section explains how the pipeline produces a PDF artifact from Markdown inp
 
 - `build-flow.md` — step-by-step build scenario: inputs, intermediate artifacts, and final PDF.
 - `bibliography-modes.md` — two bibliography modes (global and sectioned) and their post-processing implications.
-- `failure-modes.md` — typical failures, symptoms, and diagnosis order.
+- `failure-modes.md` — typical failures, symptoms, diagnosis order, and Pandoc compatibility failure modes.
 
 ## Quick reading path
 
@@ -21,3 +21,7 @@ This section explains how the pipeline produces a PDF artifact from Markdown inp
 - `../architecture/overview.md` — high-level layout and responsibility boundaries.
 - `../builder/internal-architecture.md` — internal implementation of the build utility.
 - `../templates/layers.md` — TeX layer roles and extension points.
+
+## Regression smoke fixtures
+
+- `../../issues/regression/pandoc-compatibility-smoke/` — validates fenced code blocks, captionless tables, and task-list checkboxes when Pandoc and XeLaTeX are available.
