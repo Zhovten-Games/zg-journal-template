@@ -24,4 +24,4 @@ This section explains how the pipeline produces a PDF artifact from Markdown inp
 
 ## Regression smoke fixtures
 
-- `../../issues/regression/pandoc-compatibility-smoke/` — validates fenced code blocks, captionless tables, and task-list checkboxes when Pandoc and XeLaTeX are available.
+- `../../issues/regression/pandoc-compatibility-smoke/` — validates fenced code blocks, long code-line wrapping, path-like inline code, Markdown blockquotes, captionless tables, and task-list checkboxes when Pandoc and XeLaTeX are available.

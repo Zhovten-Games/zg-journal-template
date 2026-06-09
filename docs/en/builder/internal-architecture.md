@@ -6,6 +6,7 @@ Implementation file: `utilities/journal-builder/builder.ps1`.
 
 - **Orchestration**: build order, external command execution, cleanup.
 - **Metadata validation**: validation of author/bibliography/unicode metadata.
+- **Pandoc AST compatibility filter wiring**: validates and passes the required inline-path filter before TeX generation.
 - **Bibliography processing**: sectioned rendering + global CSL block replacement.
 - **Post-processing**: bibliography replacement in TeX and temporary artifact cleanup.
 - **Environment/runtime setup**: font runtime setup for XeLaTeX.
@@ -46,6 +47,12 @@ Implementation file: `utilities/journal-builder/builder.ps1`.
 ### 2.6 Runtime for XeLaTeX
 
 - `XeLatexRuntimeConfigurator` — configures `OSFONTDIR`/fontconfig for project-local fonts and restores environment.
+
+### 2.7 Pandoc AST compatibility filters
+
+- `utilities/journal-builder/filters/zg-breakable-inline-paths.lua` recognizes path-like inline code and emits breakable LaTeX path rendering.
+- The builder validates that the filter exists and passes it to Pandoc explicitly.
+- Ordinary inline code remains unchanged.
 
 ## 3. Methods (public contours)
 

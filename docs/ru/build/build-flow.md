@@ -29,12 +29,17 @@
 
 Обычный Markdown конвертируется Pandoc в LaTeX через `template/ZGtemplate_pandoc.tex`. Именно этот слой Pandoc-шаблона применяет совместимость для обычного LaTeX, сгенерированного Pandoc, до компиляции XeLaTeX.
 
-Слой шаблона отвечает за совместимость для:
+Контур совместимости с Pandoc отвечает за:
 
 - fenced и highlighted code blocks через `$highlighting-macros$`;
+- управляемый перенос длинных строк fenced code blocks с сохранением возможности выделять текст в PDF;
+- path-like inline code через обязательный AST-фильтр `utilities/journal-builder/filters/zg-breakable-inline-paths.lua` и переносимый LaTeX-рендер путей;
 - captionless longtables через фиктивный счётчик `none` для вывода Pandoc вида `\def\LTcaptype{none}`;
 - GitHub-style task lists через поддержку `amssymb` для `\boxtimes` и `\square`;
-- image scaling helpers и citation/CSL helper definitions.
+- image scaling helpers и citation/CSL helper definitions;
+- brand-level визуальное различение fenced code blocks и Markdown blockquotes.
+
+Builder отвечает за выбор фильтров и fail-fast валидацию. Pandoc template отвечает за LaTeX-примитивы совместимости. Brand layer отвечает за визуальную семантику code blocks и blockquotes.
 
 Downstream-статьям не должны требоваться ad-hoc `header-includes` для обычного вывода Pandoc. Диагностика этих случаев описана в `failure-modes.md`; границы ответственности описаны в `../templates/layers.md`; правила организации исходников описаны в `../development/source-style.md`.
 

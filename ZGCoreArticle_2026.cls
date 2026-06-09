@@ -43,6 +43,15 @@
 \setlength{\parskip}{7pt} % Vertical space between paragraphs
 \linespread{1.2} % Increase default line spacing (leading)
 
+% Page-break typography.
+% Keep ordinary hyphenation available within a page, but do not allow
+% a page break immediately after a hyphenated line.
+\brokenpenalty=10000
+
+% Avoid single paragraph lines stranded at the top or bottom of a page.
+\widowpenalty=10000
+\clubpenalty=10000
+
 % Footnote placement.
 \usepackage[marginal, bottom]{footmisc} % Force footnotes to the left margin and bottom of the page
 %\setlength{\footnotemargin}{6pt} % Horizontal space between the footnote marker and text
@@ -502,9 +511,11 @@
 	\iftoggle{introduction}{%don't draw the abstract box if 'introduction' is on
 	}{%display the abstract box otherwise
 
-	\begin{abstractbox}
-		\textbf{Abstract:} \articleabstract % Abstract text
-	\end{abstractbox}
+	\ifdefempty{\articleabstractvalue}{}{%
+		\begin{abstractbox}
+			\textbf{Abstract:} \articleabstractvalue % Abstract text
+		\end{abstractbox}
+	}
 	
 	\noindent\textbf{Keywords:} \keywords % Keywords
 	}
@@ -578,4 +589,5 @@
 \newcommand{\articleyear}[1]{\renewcommand{\articleyear}{#1}}
 \newcommand{\DOI}[1]{\renewcommand{\DOI}{#1}}
 \newcommand{\keywords}[1]{\renewcommand{\keywords}{#1}}
-\newcommand{\articleabstract}[1]{\renewcommand{\articleabstract}{#1}}
+\newcommand{\articleabstractvalue}{}
+\newcommand{\articleabstract}[1]{\renewcommand{\articleabstractvalue}{#1}}

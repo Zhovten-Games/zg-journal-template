@@ -22,6 +22,7 @@ fi
     "$SCRIPT_DIR/article.md" \
     --from markdown+task_lists \
     --metadata-file "$REPO_ROOT/template/branding/default/brand.default.yml" \
+    --lua-filter "$REPO_ROOT/utilities/journal-builder/filters/zg-breakable-inline-paths.lua" \
     --pdf-engine=xelatex \
     --template "$REPO_ROOT/template/ZGtemplate_pandoc.tex" \
     --highlight-style=tango \
@@ -33,7 +34,8 @@ for forbidden in \
   "Environment Shaded undefined" \
   "No counter 'none' defined" \
   "Undefined control sequence" \
-  "\\boxtimes"; do
+  "\\boxtimes" \
+  "Overfull \\hbox"; do
   if grep -Fq "$forbidden" "$WORK_DIR/build.log"; then
     echo "FAIL: forbidden failure symptom found in build log: $forbidden" >&2
     exit 1

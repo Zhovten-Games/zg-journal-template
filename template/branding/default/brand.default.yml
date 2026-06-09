@@ -23,6 +23,15 @@ zg_brand_primary_color: "F28C28"
 # Abstract box background as xcolor gray value in [0,1].
 zg_brand_abstract_bg_gray: "0.93"
 
+# Fenced code block background as xcolor gray value in [0,1].
+zg_brand_code_bg_gray: "0.965"
+
+# Markdown blockquote background as xcolor gray value in [0,1].
+zg_brand_quote_bg_gray: "0.985"
+
+# Markdown blockquote left-rule color as xcolor gray value in [0,1].
+zg_brand_quote_frame_gray: "0.72"
+
 # Left text in running header on odd pages.
 # This is a brand-level style token and is not auto-bound to article authors.
 zg_brand_header_left_text: "Zhovten Games Journal"

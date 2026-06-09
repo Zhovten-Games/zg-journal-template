@@ -95,3 +95,48 @@ Template support: the Pandoc template loads `amssymb` in the Pandoc task-list co
 Failure symptom: `Undefined control sequence \boxtimes`.
 
 Ownership: Pandoc template compatibility layer.
+
+### Missing required abstract
+
+Article metadata must contain a non-empty `zg_abstract` or compatibility `abstract` value.
+
+Failure symptom: build stops during preflight with `Missing required metadata field: abstract`.
+
+Ownership: builder metadata validation. Do not investigate XeLaTeX or `tcolorbox` first.
+
+### Long path-like inline code
+
+Long repository paths may overflow the text width when emitted as ordinary monospaced inline code.
+
+Template support: the builder requires `utilities/journal-builder/filters/zg-breakable-inline-paths.lua`, which transforms path-like inline code into breakable LaTeX path rendering.
+
+Failure symptom: `Overfull \hbox` warnings and repository paths extending beyond the right margin.
+
+Diagnostics:
+
+1. Confirm that the builder log reports the inline-path Lua filter.
+2. Confirm that generated TeX contains breakable path rendering for the affected inline fragment.
+3. Confirm that ordinary inline code remains unchanged.
+
+Ownership: builder filter wiring + Pandoc compatibility layer.
+
+### Long fenced-code lines
+
+Fenced code blocks may contain lines wider than the available text width.
+
+Template support: long verbatim lines are wrapped while remaining selectable text in the PDF.
+
+Failure symptom: code text extends beyond the shaded code-block background or beyond the page margin.
+
+Ownership: Pandoc template compatibility layer.
+
+### Code blocks and blockquotes
+
+Fenced code blocks and Markdown blockquotes intentionally use different brand-level styles.
+
+Expected behavior:
+
+- code blocks use monospaced text, a neutral background, and a brand-colored left rule;
+- blockquotes use serif italic text, a lighter background, and a subdued neutral left rule.
+
+Ownership: brand layer. Do not solve visual differences through article-local `header-includes`.

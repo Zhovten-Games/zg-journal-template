@@ -7,7 +7,8 @@
 - `zg_author0_name`, `zg_author0_affiliation`, `zg_author0_email`, `zg_author0_orcid`
 - compatibility key: `zg_author_orcid`
 - `zg_doi` (primary), fallback: `doi`, then `DOI`
-- `zg_abstract`, `zg_keywords`
+- `zg_abstract` (preferred), fallback: `abstract`; a non-empty abstract is required
+- `zg_keywords`
 - `zg_license_text`
 - `zg_unicode_font_groups`
 - `zg_unicode_fallback_template`
@@ -21,6 +22,9 @@ Usually in brand config:
 - `zg_brand_logo`
 - `zg_brand_primary_color`
 - `zg_brand_abstract_bg_gray`
+- `zg_brand_code_bg_gray`
+- `zg_brand_quote_bg_gray`
+- `zg_brand_quote_frame_gray`
 - `zg_brand_header_left_text` (custom running-header text on odd pages)
 - `zg_brand_required_asset_files`
 
@@ -32,6 +36,8 @@ Usually in brand config:
 ## 4. Compatibility contracts
 
 - New articles should use `zg_doi` as canonical key.
+- New articles should use `zg_abstract` as the canonical abstract key. The generic `abstract` key remains available as a compatibility fallback.
+- A non-empty abstract is mandatory and is validated before Pandoc or XeLaTeX execution.
 - New articles should use `zg_authors` in `authors.yml` / `authors.yaml` next to the article directory for unlimited authors.
 - `doi` and `DOI` are retained for legacy compatibility only.
 - `zg_authorlist` / `authorlist` are retained as legacy metadata channels, but odd-page running headers are now controlled only by `zg_brand_header_left_text`.

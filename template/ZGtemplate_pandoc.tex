@@ -44,8 +44,13 @@
 \usepackage{xcolor}
 \usepackage{calc} % for calculating minipage widths
 \usepackage[obeyspaces,spaces,hyphens]{xurl}
-\def\UrlBreaks{\do\/\do-\do\.\do\_}
-\urlstyle{same} % disable monospaced font for URLs
+\urlstyle{same} % Disable monospaced font for ordinary URLs.
+
+% xurl already provides broad line-breaking rules for URLs and paths.
+% Do not override \UrlBreaks manually: long path segments may require
+% breakpoints beyond '/', '-', '.', and '_'.
+
+\usepackage{fvextra} % Controlled wrapping for verbatim code blocks.
 
 \renewcommand{\floatpagefraction}{.8}%
 \setlength{\emergencystretch}{3em} % prevent overfull lines
@@ -157,6 +162,19 @@ $if(highlighting-macros)$
 $highlighting-macros$
 $endif$
 
+% Allow fenced code blocks to wrap long lines without adding visible
+% continuation markers. The PDF remains visually clean and code remains
+% selectable as text.
+\fvset{
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={},
+  breaksymbolright={}
+}
+
+% Apply brand-level styles after Pandoc has defined the Shaded environment.
+\zgapplycontentstyles
+
 $for(header-includes)$
 $header-includes$
 $endfor$
@@ -222,6 +240,18 @@ $endif$
 
 $if(zg_brand_abstract_bg_gray)$
 \setzgabstractbggray{$zg_brand_abstract_bg_gray$}
+$endif$
+
+$if(zg_brand_code_bg_gray)$
+\setzgcodebggray{$zg_brand_code_bg_gray$}
+$endif$
+
+$if(zg_brand_quote_bg_gray)$
+\setzgquotebggray{$zg_brand_quote_bg_gray$}
+$endif$
+
+$if(zg_brand_quote_frame_gray)$
+\setzgquoteframegray{$zg_brand_quote_frame_gray$}
 $endif$
 
 $if(zg_brand_header_left_text)$
@@ -331,8 +361,12 @@ $else$
 \zgdoi{}
 $endif$
 
-$if(abstract)$
-\zgabstract{$if(zg_abstract)$$zg_abstract$$else$$abstract$$endif$}
+$if(zg_abstract)$
+\zgabstract{$zg_abstract$}
+$elseif(abstract)$
+\zgabstract{$abstract$}
+$else$
+\zgabstract{}
 $endif$
 
 \zgkeywords{$for(zg_keywords)$$zg_keywords$$sep$, $endfor$$if(keywords)$$if(zg_keywords)$, $endif$$for(keywords)$$keywords$$sep$, $endfor$$endif$} % Keywords

@@ -6,6 +6,7 @@
 
 - **Orchestration**: последовательность сборки, запуск внешних команд, cleanup.
 - **Metadata validation**: проверка author/bibliography/unicode metadata.
+- **Подключение Pandoc AST compatibility filters**: валидация и передача обязательного inline-path-фильтра до генерации TeX.
 - **Bibliography processing**: sectioned rendering + замена глобального CSL блока.
 - **Post-processing**: замена bibliography в TeX и удаление временных артефактов.
 - **Environment/runtime setup**: настройка font runtime для XeLaTeX.
@@ -46,6 +47,12 @@
 ### 2.6 Runtime for XeLaTeX
 
 - `XeLatexRuntimeConfigurator` — настраивает `OSFONTDIR`/fontconfig на project-local fonts и восстанавливает окружение.
+
+### 2.7 Pandoc AST compatibility filters
+
+- `utilities/journal-builder/filters/zg-breakable-inline-paths.lua` распознаёт path-like inline code и формирует переносимый LaTeX-рендер путей.
+- Builder проверяет наличие фильтра и явно передаёт его Pandoc.
+- Обычный inline code остаётся без изменений.
 
 ## 3. Методы (публичные контуры)
 

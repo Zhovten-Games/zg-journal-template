@@ -24,4 +24,4 @@ Language versions: [EN](../../en/build/README.md) | **RU**
 
 ## Regression smoke fixtures
 
-- `../../issues/regression/pandoc-compatibility-smoke/` — проверяет fenced code blocks, captionless tables и task-list checkboxes, если доступны Pandoc и XeLaTeX.
+- `../../issues/regression/pandoc-compatibility-smoke/` — проверяет fenced code blocks, перенос длинных строк кода, path-like inline code, Markdown blockquotes, captionless tables и task-list checkboxes, если доступны Pandoc и XeLaTeX.

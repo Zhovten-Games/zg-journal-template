@@ -19,6 +19,13 @@
 \definecolor{ZGprimary}{HTML}{005B96}
 \definecolor{ZGabstractbg}{gray}{0.93}
 
+% Content block palette.
+% Code blocks: neutral background with a brand-colored left rule.
+% Quotes: lighter background with a subdued neutral left rule.
+\definecolor{ZGcodebg}{gray}{0.965}
+\definecolor{ZGquotebg}{gray}{0.985}
+\definecolor{ZGquoteframe}{gray}{0.72}
+
 % Journal and article metadata defaults.
 \newcommand{\zgjournalname}{Zhovten Games Journal}
 \newcommand{\zgjournalissn}{}
@@ -45,6 +52,9 @@
 \newcommand{\setzglicensetext}[1]{\renewcommand{\zglicensetext}{#1}}
 \newcommand{\setzgprimarycolorhtml}[1]{\definecolor{ZGprimary}{HTML}{#1}}
 \newcommand{\setzgabstractbggray}[1]{\definecolor{ZGabstractbg}{gray}{#1}}
+\newcommand{\setzgcodebggray}[1]{\definecolor{ZGcodebg}{gray}{#1}}
+\newcommand{\setzgquotebggray}[1]{\definecolor{ZGquotebg}{gray}{#1}}
+\newcommand{\setzgquoteframegray}[1]{\definecolor{ZGquoteframe}{gray}{#1}}
 \newcommand{\setzgheaderlefttext}[1]{\headerlefttext{#1}}
 
 
@@ -95,3 +105,58 @@
 \newcommand{\zgabstract}[1]{\articleabstract{#1}}
 \newcommand{\zgccbox}[1]{\ccbox{#1}}
 \newcommand{\zgorcidlogo}[1]{\orcidlogo{#1}}
+
+
+
+%----------------------------------------------------------------------------------------
+% CONTENT BLOCK STYLES
+%----------------------------------------------------------------------------------------
+
+% Apply content styles only after Pandoc has emitted its highlighting macros.
+% The command is invoked from ZGtemplate_pandoc.tex after $highlighting-macros$.
+\newcommand{\zgapplycontentstyles}{%
+  % Fenced code blocks emitted by Pandoc.
+  \ifcsname Shaded\endcsname
+    \renewenvironment{Shaded}{%
+      \begin{tcolorbox}[
+        enhanced jigsaw,
+        breakable,
+        colback=ZGcodebg,
+        colframe=ZGprimary,
+        boxrule=0pt,
+        leftrule=1.2pt,
+        sharp corners,
+        left=6pt,
+        right=6pt,
+        top=4pt,
+        bottom=4pt,
+        before skip=7pt,
+        after skip=7pt
+      ]%
+    }{%
+      \end{tcolorbox}%
+    }%
+  \fi
+
+  % Markdown blockquotes emitted by Pandoc.
+  \renewenvironment{quote}{%
+    \begin{tcolorbox}[
+      enhanced jigsaw,
+      breakable,
+      colback=ZGquotebg,
+      colframe=ZGquoteframe,
+      boxrule=0pt,
+      leftrule=1.1pt,
+      sharp corners,
+      left=7pt,
+      right=7pt,
+      top=5pt,
+      bottom=5pt,
+      before skip=7pt,
+      after skip=7pt
+    ]%
+    \itshape
+  }{%
+    \end{tcolorbox}%
+  }%
+}

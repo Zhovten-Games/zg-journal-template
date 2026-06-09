@@ -77,7 +77,27 @@ Builder intentionally enforces naming constraints for predictable cross-platform
 
 Naming policy is part of the stable external contract.
 
-## 6. Contract-break symptoms
+## 6. Pandoc compatibility filters and content-block rendering
+
+### Risk
+
+Removing the required inline-path Lua filter, bypassing its builder wiring, or moving content-block rendering fixes into downstream articles.
+
+### Why fragile
+
+- long repository paths may silently overflow the text width;
+- ordinary inline code must remain unchanged;
+- fenced code blocks and blockquotes have distinct visual semantics;
+- ad-hoc article-local fixes fragment the rendering contract.
+
+### Invariant
+
+- path-like inline code is handled through the required journal-builder Lua filter;
+- long fenced-code lines are wrapped by the shared Pandoc compatibility layer;
+- code-block and blockquote visual styles remain centralized in `ZGBrandLayer.sty`;
+- downstream articles must not need local LaTeX workarounds for ordinary Markdown blocks.
+
+## 7. Contract-break symptoms
 
 - `Environment CSLReferences undefined` during XeLaTeX stage.
 - Missing or duplicated bibliography in final PDF.
@@ -85,7 +105,7 @@ Naming policy is part of the stable external contract.
 - Different outputs for the same inputs after a Pandoc version change.
 - Incorrect DOI in the title block after fallback logic changes.
 
-## 7. What to validate on version upgrades
+## 8. What to validate on version upgrades
 
 1. Global bibliography (`issues/example-global-bibliography-minimal/`).
 2. Sectioned bibliography (`issues/example-sectioned-bibliography-canon-horror/`).

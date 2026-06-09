@@ -5,11 +5,14 @@
 - `-IssueDir`, `-InputMd`, `-OutputName` pass strict path-naming validation.
 - `pandoc`, `xelatex`, `pandoc-crossref` must be available in `PATH`.
 - Any external command error triggers fail-fast termination.
+- LaTeX builds require `utilities/journal-builder/filters/zg-breakable-inline-paths.lua`; the builder validates its presence and passes it to Pandoc explicitly.
 
 ## 2. Metadata contracts
 
-- At minimum, a valid author block is required.
+- At minimum, a valid author block and a non-empty abstract are required.
 - Author metadata can be provided inline in article Markdown or in `<IssueDir>/authors.yml|authors.yaml` (or `-AuthorsConfig`).
+- Abstract metadata can be provided as `zg_abstract` (preferred) or `abstract` (compatibility fallback).
+- Missing or empty required metadata must be rejected during preflight before Pandoc or XeLaTeX execution.
 - `zg_unicode_font_groups` accepts only strings starting with `\newfontfamily`.
 - `zg_unicode_fallback_template` must be a file name from `template/fallback/`.
 - In sectioned mode, `zg_bibliography_sections[*].bibliography` must be included in `bibliography:`.
@@ -39,3 +42,4 @@ For any builder change, always validate:
 2. `issues/example-sectioned-bibliography-canon-horror/`
 3. `issues/regression/citation-links/`
 4. `issues/regression/doi-metadata-fallback/`
+5. `issues/regression/pandoc-compatibility-smoke/`

@@ -445,6 +445,7 @@ class PandocMetadataReader {
                 UnicodeFontGroups = @()
                 UnicodeFallbackTemplate = $null
                 HasAnyAuthor = $false
+                HasAbstract = $false
             }
         }
 
@@ -473,6 +474,7 @@ class PandocMetadataReader {
             UnicodeFontGroups = @($this.ReadMetaStringList($meta, "zg_unicode_font_groups"))
             UnicodeFallbackTemplate = $this.ReadMetaString($meta, "zg_unicode_fallback_template")
             HasAnyAuthor = $this.ReadHasAnyAuthor($meta)
+            HasAbstract = $this.ReadHasAnyAbstract($meta)
         }
     }
 
@@ -504,10 +506,31 @@ class PandocMetadataReader {
         return $false
     }
 
+    hidden [bool]ReadHasAnyAbstract([object]$meta) {
+        if ($null -eq $meta) {
+            return $false
+        }
+
+        $abstractCandidates = @(
+            "zg_abstract",
+            "abstract"
+        )
+
+        foreach ($candidateKey in $abstractCandidates) {
+            if (-not $meta.PSObject.Properties.Match($candidateKey).Count) {
+                continue
+            }
+
+            if ($this.MetaValueHasNonEmptyContent($meta.$candidateKey)) {
+                return $true
+            }
+        }
+
+        return $false
+    }
+
     hidden [bool]MetaValueHasNonEmptyContent([object]$metaValue) {
-        # Scope guard: keep this helper strictly for author-presence checks.
-        # If metadata presence rules expand beyond author detection, extract a dedicated
-        # inspector class (for example: PandocMetaPresenceChecker) instead of growing this reader.
+        # Generic Pandoc metadata presence helper for required-field validation.
         if ($null -eq $metaValue -or -not $metaValue.PSObject.Properties.Match("t").Count) {
             return $false
         }
@@ -1129,6 +1152,15 @@ class MetadataPreflightValidator {
         throw "Missing required metadata field: at least one author must be specified (e.g. 'zg_author0_name' or 'author')."
     }
 
+    [void]ValidateRequiredAbstract([bool]$hasAbstract) {
+        if ($hasAbstract) {
+            $this.Logger.Info("Validated required metadata: abstract is specified.")
+            return
+        }
+
+        throw "Missing required metadata field: abstract. Add a non-empty 'abstract' block to the article YAML front matter."
+    }
+
     [void]ValidateFallbackTemplate([string]$templateRoot, [string]$fallbackTemplateName) {
         if ([string]::IsNullOrWhiteSpace($fallbackTemplateName)) {
             return
@@ -1710,6 +1742,12 @@ try {
     $templateResolver = [TemplateFileResolver]::new($logger)
     $tplTex = $templateResolver.ResolvePandocTemplate($TemplateRoot)
 
+    $inlinePathFilterPath = Join-Path $scriptDir "filters\zg-breakable-inline-paths.lua"
+    if (-not (Test-Path -LiteralPath $inlinePathFilterPath)) {
+        throw "Required Pandoc Lua filter is missing: $inlinePathFilterPath"
+    }
+    $logger.Info("Using Pandoc Lua filter for breakable inline paths: $inlinePathFilterPath")
+
     $layoutChecker = [TemplateLayoutChecker]::new($logger)
     $layoutChecker.Validate($TemplateRoot, $tplTex)
 
@@ -1718,6 +1756,7 @@ try {
 
     $preflightValidator = [MetadataPreflightValidator]::new($logger)
     $preflightValidator.ValidateRequiredAuthor([bool]$metadata.HasAnyAuthor)
+    $preflightValidator.ValidateRequiredAbstract([bool]$metadata.HasAbstract)
     $preflightValidator.ValidateUnicodeFontGroups($metadata.UnicodeFontGroups)
     $preflightValidator.ValidateFallbackTemplate($TemplateRoot, $metadata.UnicodeFallbackTemplate)
     $preflightValidator.ValidateBibliographySectionsAgainstBibliographyList($metadata.BibliographyPaths, $metadata.BibliographySections)
@@ -1775,6 +1814,7 @@ try {
 
     $pandocArgs = @(
         "--filter=pandoc-crossref",
+        "--lua-filter=$inlinePathFilterPath",
         "--citeproc",
         "-C",
         "-s",

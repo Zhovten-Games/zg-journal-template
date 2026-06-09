@@ -29,12 +29,17 @@ Result: intermediate TeX reflecting the document structure and selected modes.
 
 Ordinary Markdown is converted by Pandoc into LaTeX through `template/ZGtemplate_pandoc.tex`. This Pandoc template layer is where ordinary Pandoc-generated LaTeX compatibility is applied before XeLaTeX compilation.
 
-The template layer owns compatibility for:
+The Pandoc compatibility contour owns:
 
 - fenced and highlighted code blocks through `$highlighting-macros$`;
+- controlled wrapping of long fenced-code lines while preserving selectable PDF text;
+- path-like inline code through the required `utilities/journal-builder/filters/zg-breakable-inline-paths.lua` AST filter and breakable LaTeX path rendering;
 - captionless longtables through a dummy `none` counter for Pandoc output such as `\def\LTcaptype{none}`;
 - GitHub-style task lists through `amssymb` support for `\boxtimes` and `\square`;
-- image scaling helpers and citation/CSL helper definitions.
+- image scaling helpers and citation/CSL helper definitions;
+- brand-level visual differentiation between fenced code blocks and Markdown blockquotes.
+
+The builder owns filter selection and fail-fast validation. The Pandoc template owns LaTeX compatibility primitives. The brand layer owns visual semantics for code blocks and blockquotes.
 
 Downstream articles should not need ad-hoc `header-includes` for ordinary Pandoc output. Diagnostics for these cases belong in `failure-modes.md`; responsibility boundaries are described in `../templates/layers.md`; source-organization rules are described in `../development/source-style.md`.
 
