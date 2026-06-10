@@ -106,6 +106,42 @@ class ExternalCommandRunner {
     }
 }
 
+class XeLatexLogValidator {
+    [BuildLogger]$Logger
+
+    XeLatexLogValidator([BuildLogger]$logger) {
+        $this.Logger = $logger
+    }
+
+    [void]FailOnMissingCharacters([string]$logPath) {
+        if (-not (Test-Path $logPath -PathType Leaf)) {
+            throw "XeLaTeX engine log was not found: $logPath"
+        }
+
+        $matches = @(
+            Select-String `
+                -Path $logPath `
+                -Pattern "^Missing character:" `
+                -Encoding utf8
+        )
+
+        if ($matches.Count -eq 0) {
+            $this.Logger.Info(
+                "XeLaTeX glyph validation passed: no missing characters found."
+            )
+            return
+        }
+
+        $sample = (
+            $matches |
+                Select-Object -First 10 |
+                ForEach-Object { $_.Line }
+        ) -join [Environment]::NewLine
+
+        throw "XeLaTeX reported $($matches.Count) missing glyph(s). Build rejected.`n$sample"
+    }
+}
+
 class ToolchainPreflightChecker {
     [BuildLogger]$Logger
 
@@ -1294,6 +1330,12 @@ class TemplateLayoutChecker {
             "template/Fonts/IBMPlex/IBMPlexSans-Bold.otf",
             "template/Fonts/IBMPlex/IBMPlexSans-Italic.otf",
             "template/Fonts/IBMPlex/IBMPlexSans-BoldItalic.otf",
+
+            "template/Fonts/IBMPlex/IBMPlexMono-Regular.otf",
+            "template/Fonts/IBMPlex/IBMPlexMono-Bold.otf",
+            "template/Fonts/IBMPlex/IBMPlexMono-Italic.otf",
+            "template/Fonts/IBMPlex/IBMPlexMono-BoldItalic.otf",
+
             "template/Fonts/Gentium/Gentium-Regular.ttf",
             "template/Fonts/Gentium/Gentium-Italic.ttf"
         )
@@ -1914,11 +1956,17 @@ try {
         Pop-Location
     }
 
+    $xeLatexLogPath = Join-Path $IssueDir "$OutputName.log"
+
+    $xeLatexLogValidator = [XeLatexLogValidator]::new($logger)
+    $xeLatexLogValidator.FailOnMissingCharacters($xeLatexLogPath)
+
     if (-not $KeepXeLaTeXLog) {
-        $xeLatexLogPath = Join-Path $IssueDir "$OutputName.log"
         if (Test-Path $xeLatexLogPath) {
             Remove-Item -Path $xeLatexLogPath -Force
-            $logger.Info("Removed XeLaTeX engine log to keep a single consolidated build log: $xeLatexLogPath")
+            $logger.Info(
+                "Removed XeLaTeX engine log to keep a single consolidated build log: $xeLatexLogPath"
+            )
         }
     }
 

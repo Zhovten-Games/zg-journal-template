@@ -148,11 +148,22 @@
 	]
 }
 
+\newcommand{\ZGSetCodeMonoFont}{
+	\setmonofont{IBMPlexMono-Regular.otf}[
+		Path=template/Fonts/IBMPlex/,
+		BoldFont=IBMPlexMono-Bold.otf,
+		ItalicFont=IBMPlexMono-Italic.otf,
+		BoldItalicFont=IBMPlexMono-BoldItalic.otf,
+		Scale=MatchLowercase,
+	]
+}
+
 % Activate local Latin font families.
 \ZGSetMainSerifFont
 \ZGSetHeadingSansFont
 \ZGSetPunctuationSerifFont
 \ZGSetUiSansFont
+\ZGSetCodeMonoFont
 
 % Backward-compatible aliases for legacy class commands.
 \let\FiraSans\ZGHeadingSans
