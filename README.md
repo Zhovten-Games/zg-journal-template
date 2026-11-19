@@ -45,7 +45,7 @@ Short summary (details: `docs/en/operations/software-versions.md`):
 - Versions and environment: `docs/en/operations/software-versions.md`
 
 <details>
-<summary><strong>Русский</strong></summary>
+<summary>Русский</summary>
 
 Репозиторий содержит воспроизводимый open source пайплайн, который собирает статьи из Markdown + YAML в типографически контролируемый PDF через `Pandoc -> XeLaTeX`, включая обычный и секционный режимы библиографии.
 
