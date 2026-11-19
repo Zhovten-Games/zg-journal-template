@@ -1,6 +1,6 @@
 # Pipeline Documentation (EN)
 
-Language versions: **EN** | [RU](../ru/README.md)
+Language versions: **EN** | [RU](../ru/README.md) | [UK](../uk/README.md) | [BE](../be/README.md)
 
 This directory contains the main engineering documentation for the repository.
 

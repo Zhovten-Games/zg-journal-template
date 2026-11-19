@@ -1,6 +1,6 @@
 # Build Documentation Map (RU)
 
-Language versions: [EN](../../en/build/README.md) | **RU**
+Language versions: [EN](../../en/build/README.md) | **RU** | [UK](../../uk/build/README.md) | [BE](../../be/build/README.md)
 
 Этот раздел объясняет, как пайплайн формирует PDF-артефакт из входного Markdown, метаданных и TeX-слоёв.
 

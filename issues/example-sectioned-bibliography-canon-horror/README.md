@@ -1,6 +1,3 @@
-<details open>
-<summary>English Version</summary>
-
 # Example: Sectioned Bibliography — Canon Horror
 
 https://github.com/Zhovten-Games/zhovten-games.github.io/tree/main
@@ -49,7 +46,6 @@ Supporting package examples:
 
 `build.log` is not part of the reference contract and is not stored as a normative artifact in this example.
 
-</details>
 
 <details>
 <summary>Русская версия</summary>
@@ -101,5 +97,56 @@ https://github.com/Zhovten-Games/zhovten-games.github.io/tree/main
 ## Статус build.log
 
 `build.log` не является частью reference-контракта и не хранится в этом примере как нормативный артефакт.
+
+</details>
+<details>
+<summary>Українська версія</summary>
+
+# Приклад: секційна бібліографія — Canon Horror
+
+Приклад демонструє `zg_bibliography_sections` у YAML, узгодженість `zg_bibliography_sections[*].bibliography` із верхнім списком `bibliography:`, вставлення секцій через `<!-- ZG_BIBLIOGRAPHY_SECTIONS -->`, двомовну структуру Canon Horror і поділ бібліографії на рівні статті.
+
+## Файли для перевірки
+
+- `01-Язык как заражение - медиальная коммуникация как механизм поражения/01-Язык как заражение - медиальная коммуникация как механизм поражения.md`
+- `01-Language as Infection - Media Communication as a Mechanism of Harm/01-Language as Infection - Media Communication as a Mechanism of Harm.md`
+- `02-После ядерного удара - трансформация японского ужаса от монстра к заражённой системе/02-После ядерного удара - трансформация японского ужаса от монстра к заражённой системе.md`
+- `02-After the Nuclear Strike - The Transformation of Japanese Horror from Monster to Infected System/02-After the Nuclear Strike - The Transformation of Japanese Horror from Monster to Infected System.md`
+- `03-Когда катастрофа становится средой - Чернобыль и пространственная модель ужаса/03-Когда катастрофа становится средой - Чернобыль и пространственная модель ужаса.md`
+- `03-When Disaster Becomes Environment - Chernobyl and the Spatial Model of Horror/03-When Disaster Becomes Environment - Chernobyl and the Spatial Model of Horror.md`
+- `00-Оглавление серии - Canon Horror/00-Оглавление серии - Canon Horror.md`
+- `00-Series Contents - Canon Horror/00-Series Contents - Canon Horror.md`
+- `04-Вирусы и биооружие - механики заражения и медиа-аналоги/04-Вирусы и биооружие - механики заражения и медиа-аналоги.md`
+- `04-Viruses and Bioweapons - Infection Mechanics and Media Analogues/04-Viruses and Bioweapons - Infection Mechanics and Media Analogues.md`
+
+## Контракт і структура
+
+Статті містять `zg_bibliography_sections`, коли потрібна секційна бібліографія. Кожен шлях секції також входить до верхнього `bibliography:`. Маркер у тілі Markdown визначає місце вставлення. Супровідні документи та зміст використовують спрощені метадані за відсутності потреби в секціях. YAML розташовано на початку `.md`, маркер — наприкінці статей, джерела — у підкаталогах `Библиография/` або `Bibliography/`. Приклади `00-*` і `04-*` показують спрощені нестатейні документи. `build.log` зберігає статус локального журналу й не входить до нормативного reference-контракту.
+
+</details>
+
+<details>
+<summary>Беларуская версія</summary>
+
+# Прыклад: секцыйная бібліяграфія — Canon Horror
+
+Прыклад дэманструе `zg_bibliography_sections` у YAML, узгодненасць `zg_bibliography_sections[*].bibliography` з верхнім спісам `bibliography:`, устаўку секцый праз `<!-- ZG_BIBLIOGRAPHY_SECTIONS -->`, двухмоўную структуру Canon Horror і падзел бібліяграфіі на ўзроўні артыкула.
+
+## Файлы для праверкі
+
+- `01-Язык как заражение - медиальная коммуникация как механизм поражения/01-Язык как заражение - медиальная коммуникация как механизм поражения.md`
+- `01-Language as Infection - Media Communication as a Mechanism of Harm/01-Language as Infection - Media Communication as a Mechanism of Harm.md`
+- `02-После ядерного удара - трансформация японского ужаса от монстра к заражённой системе/02-После ядерного удара - трансформация японского ужаса от монстра к заражённой системе.md`
+- `02-After the Nuclear Strike - The Transformation of Japanese Horror from Monster to Infected System/02-After the Nuclear Strike - The Transformation of Japanese Horror from Monster to Infected System.md`
+- `03-Когда катастрофа становится средой - Чернобыль и пространственная модель ужаса/03-Когда катастрофа становится средой - Чернобыль и пространственная модель ужаса.md`
+- `03-When Disaster Becomes Environment - Chernobyl and the Spatial Model of Horror/03-When Disaster Becomes Environment - Chernobyl and the Spatial Model of Horror.md`
+- `00-Оглавление серии - Canon Horror/00-Оглавление серии - Canon Horror.md`
+- `00-Series Contents - Canon Horror/00-Series Contents - Canon Horror.md`
+- `04-Вирусы и биооружие - механики заражения и медиа-аналоги/04-Вирусы и биооружие - механики заражения и медиа-аналоги.md`
+- `04-Viruses and Bioweapons - Infection Mechanics and Media Analogues/04-Viruses and Bioweapons - Infection Mechanics and Media Analogues.md`
+
+## Кантракт і структура
+
+Артыкулы ўтрымліваюць `zg_bibliography_sections`, калі патрэбна секцыйная бібліяграфія. Кожны шлях секцыі ўваходзіць таксама ў верхні `bibliography:`. Маркер у Markdown вызначае месца ўстаўкі. Суправаджальныя дакументы і змест выкарыстоўваюць спрошчаныя метаданыя пры адсутнасці патрэбы ў секцыях. YAML знаходзіцца ў пачатку `.md`, маркер — у канцы артыкулаў, крыніцы — у падкаталогах `Библиография/` або `Bibliography/`. Прыклады `00-*` і `04-*` паказваюць спрошчаныя неартыкульныя дакументы. `build.log` мае статус лакальнага журнала і не ўваходзіць у нарматыўны reference-кантракт.
 
 </details>

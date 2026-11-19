@@ -1,6 +1,6 @@
 # Build Documentation Map (EN)
 
-Language versions: **EN** | [RU](../../ru/build/README.md)
+Language versions: **EN** | [RU](../../ru/build/README.md) | [UK](../../uk/build/README.md) | [BE](../../be/build/README.md)
 
 This section explains how the pipeline produces a PDF artifact from Markdown input, metadata, and TeX layers.
 
