@@ -20,6 +20,14 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
+# Pandoc emits UTF-8. Pin native text decoding on Windows.
+if ($env:OS -eq "Windows_NT") {
+    $nativeUtf8 = [System.Text.UTF8Encoding]::new($false)
+    [Console]::InputEncoding = $nativeUtf8
+    [Console]::OutputEncoding = $nativeUtf8
+    $OutputEncoding = $nativeUtf8
+}
+
 class BuildLogger {
     [string]$LogPath
 
@@ -57,13 +65,13 @@ class BuildLogger {
         Add-Content -Path $this.LogPath -Value $line -Encoding utf8
     }
 
-    [void]CommandOutput([string]$line) {
+    [void]CommandOutput([string]$line, [System.IO.StreamWriter]$writer) {
         if ($null -eq $line) {
             return
         }
 
         Write-Host $line
-        Add-Content -Path $this.LogPath -Value $line -Encoding utf8
+        $writer.WriteLine($line)
     }
 }
 
@@ -85,15 +93,27 @@ class ExternalCommandRunner {
     hidden [string]RunInternal([string]$commandName, [string[]]$arguments, [bool]$captureOutput) {
         $this.Logger.Info("Running command: $commandName $($arguments -join ' ')")
         $capturedLines = New-Object System.Collections.Generic.List[string]
-        & $commandName @arguments 2>&1 | ForEach-Object {
-            $line = [string]$_
-            $this.Logger.CommandOutput($line)
-            if ($captureOutput) {
-                [void]$capturedLines.Add($line)
+        # Open once per native command, buffer writes, close before status logging.
+        $writer = [System.IO.StreamWriter]::new(
+            $this.Logger.LogPath,
+            $true,
+            [System.Text.UTF8Encoding]::new($false),
+            65536
+        )
+        [int]$exitCode = -1
+        try {
+            & $commandName @arguments 2>&1 | ForEach-Object {
+                $line = [string]$_
+                $this.Logger.CommandOutput($line, $writer)
+                if ($captureOutput) {
+                    [void]$capturedLines.Add($line)
+                }
             }
+            $exitCode = $LASTEXITCODE
         }
-
-        $exitCode = $LASTEXITCODE
+        finally {
+            $writer.Dispose()
+        }
         $output = ($capturedLines -join [Environment]::NewLine)
 
         if ($exitCode -ne 0) {
